@@ -1,0 +1,47 @@
+name: Build v2block (Windows)
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main, master]
+
+jobs:
+  build:
+    runs-on: windows-latest
+    strategy:
+      matrix:
+        arch: [x64]          # for ARM64 Windows add: arm64
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 10.0.x
+
+      - name: Pin .NET SDK to 10
+        shell: bash
+        run: echo '{"sdk":{"version":"10.0.100","rollForward":"latestFeature"}}' > global.json
+
+      - name: Publish v2block
+        shell: bash
+        working-directory: ./v2rayN
+        run: |
+          RID=win-${{ matrix.arch }}
+          dotnet publish ./v2rayN.Windows/v2rayN.Windows.csproj -c Release -r $RID \
+            -p:SelfContained=true -p:EnableWindowsTargeting=true -o ../out/v2block
+          dotnet publish ./AmazTool/AmazTool.csproj -c Release -r $RID \
+            -p:SelfContained=true -p:PublishTrimmed=true -p:EnableWindowsTargeting=true -o ../out/v2block
+          find ../out -name '*.pdb' -delete
+
+      - name: Add xray core
+        shell: bash
+        run: |
+          ARCH=${{ matrix.arch }}; [ "$ARCH" = "x64" ] && ARCH=64
+          curl -fL -o core.zip "https://github.com/2dust/v2rayN-core-bin/raw/refs/heads/master/v2rayN-windows-$ARCH.zip"
+          mkdir core && unzip -q core.zip -d core
+          cp -rn core/*/* out/v2block/ 2>/dev/null || cp -rn core/* out/v2block/
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: v2block-windows-${{ matrix.arch }}
+          path: out/v2block
