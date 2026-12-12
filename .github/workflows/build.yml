@@ -1,0 +1,82 @@
+name: Build v2block (Windows)
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main, master]
+
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 10.0.x
+
+      - name: Pin .NET SDK to 10
+        shell: bash
+        run: echo '{"sdk":{"version":"10.0.100","rollForward":"latestFeature"}}' > global.json
+
+      - name: Publish v2block
+        shell: bash
+        working-directory: ./v2rayN
+        run: |
+          dotnet publish ./AmazTool/AmazTool.csproj -c Release -r win-x64 \
+            -p:SelfContained=true -p:PublishTrimmed=true -p:EnableWindowsTargeting=true -o ../out
+          dotnet publish ./v2rayN.Windows/v2rayN.Windows.csproj -c Release -r win-x64 \
+            -p:SelfContained=true -p:EnableWindowsTargeting=true -o ../out
+          find ../out -type f \( -name '*.pdb' -o -name '*.debug' \) -delete
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: build-x64
+          path: out
+          if-no-files-found: error
+
+  package:
+    needs: build
+    runs-on: ubuntu-latest
+    env:
+      PKG: v2block-windows-64
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/download-artifact@v4
+        with:
+          name: build-x64
+          path: ${{ env.PKG }}
+
+      - name: Add base cores (v2rayN-core-bin)
+        run: |
+          wget -nv -O core-bin.zip "https://github.com/2dust/v2rayN-core-bin/raw/refs/heads/master/v2rayN-windows-64.zip"
+          7z x -y core-bin.zip > /dev/null
+          cp -an v2rayN-windows-64/. "$PKG"/
+
+      - name: Add patterniha Xray-core
+        run: |
+          wget -nv -O xray-core.zip "https://github.com/patterniha/Xray-core/releases/latest/download/Xray-windows-64.zip"
+          7z x -y -oxray-core xray-core.zip > /dev/null
+          mkdir -p "$PKG/bin/xray"
+          cp -f xray-core/xray* "$PKG/bin/xray/"
+
+      - name: Add Aether core and Psiphon server list
+        run: bash scripts/package-aether.sh windows-64 "$PKG/bin"
+
+      - name: Add Iran geo files and rule-sets
+        run: |
+          wget -nv -O "$PKG/bin/geosite.dat" "https://github.com/FDeghy/Iran-v2ray-rules/releases/latest/download/geosite.dat"
+          wget -nv -O "$PKG/bin/geoip.dat" "https://github.com/FDeghy/Iran-v2ray-rules/releases/latest/download/geoip.dat"
+          mkdir -p "$PKG/bin/srss"
+          wget -nv -O "$PKG/bin/srss/geosite-category-ir.srs" "https://raw.githubusercontent.com/chocolate4u/Iran-sing-box-rules/rule-set/geosite-category-ir.srs"
+          wget -nv -O "$PKG/bin/srss/geoip-ir.srs" "https://raw.githubusercontent.com/chocolate4u/Iran-sing-box-rules/rule-set/geoip-ir.srs"
+
+      - name: Check
+        run: ls "$PKG" "$PKG/bin"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: v2block-windows-x64
+          path: ${{ env.PKG }}
+          if-no-files-found: error
