@@ -1,31 +1,31 @@
 #!/usr/bin/env bash
-# PattN: bundles the Aether core and Psiphon's server list into the bin folder of a release (design 2.4.3,
+# v2block: bundles the Aether core and Psiphon's server list into the bin folder of a release (design 2.4.3,
 # critique 28), for package-zip.yml, package-debian.sh, package-rhel.sh, package-osx.sh and build-WebAPI.yml (the
 # WebAPI's release zips and its container):
 #
 #   bin/aether/aether, lyrebird and psiphon-tunnel-core (.exe on Windows), side by side, from the latest
 #     patterniha/Aether release, where the core finds both helpers beside itself (AetherBinaries);
 #   beside them the license texts of the three programs: AGPL-3.0.txt for aether and GPL-3.0.txt for
-#     psiphon-tunnel-core, which PattN carries in licenses/aether, and lyrebird-LICENSE.txt, lyrebird's own license
+#     psiphon-tunnel-core, which v2block carries in licenses/aether, and lyrebird-LICENSE.txt, lyrebird's own license
 #     file, taken from lyrebird's source at the commit that the release's pt-build.sh builds lyrebird from;
 #   bin/aether/LICENSES, the release archive's own folder of license files, when the archive has one;
 #   bin/aether/NOTICE.txt, which names the three programs, their licenses, each of these files and their source code;
 #   bin/psiphon_servers.dat, the signed server list Psiphon's client starts with, and bin/psiphon_servers.stamp, when
-#     it was published (the Unix seconds of the download's Last-Modified header), which PattN copies into place at
+#     it was published (the Unix seconds of the download's Last-Modified header), which v2block copies into place at
 #     start (PsiphonServerList.InstallBundled).
 #
 # Usage: package-aether.sh <os>-<arch> <bin folder>
 #   <os>-<arch> as package-zip.yml names its builds: windows-64, windows-arm64 (it gets the x64 core, which Windows 11
 #   on ARM runs), linux-64, linux-arm64, macos-64 or macos-arm64. Any other build (Windows x86, Linux riscv64 and
-#   loong64) has no Aether archive: nothing is bundled there, and PattN offers no Aether core on such a system.
+#   loong64) has no Aether archive: nothing is bundled there, and v2block offers no Aether core on such a system.
 #
 # The archive is checked against the .sha256 file the release publishes beside it, and the list against Psiphon's
-# signature, with the key PattN carries (PsiphonServerList.SigningKey), and the rule of at least 50 server entries,
-# as PattNG's fetch-psiphon-servers.sh checks the list it ships. A failed check, or a license text that cannot be
-# fetched, fails the packaging, as it fails PattNG's build, so a broken or foreign download, or a program without its
+# signature, with the key v2block carries (PsiphonServerList.SigningKey), and the rule of at least 50 server entries,
+# as v2block's fetch-psiphon-servers.sh checks the list it ships. A failed check, or a license text that cannot be
+# fetched, fails the packaging, as it fails v2block's build, so a broken or foreign download, or a program without its
 # license, never ships.
 #
-# Needs bash, curl, python3 (or python) and openssl.
+# Needs bash, curl, python3 (or python) and openssl, and git when raw.githubusercontent.com refuses a file.
 set -o errexit
 set -o pipefail
 set -o nounset
@@ -41,8 +41,10 @@ REPO_ROOT="$(dirname -- "$SCRIPT_DIR")"
 # Where the app keeps the address of the list and Psiphon's key, which the list is checked with here.
 GLOBAL_CS="$REPO_ROOT/v2rayN/ServiceLib/Global.cs"
 KEY_SOURCE="$REPO_ROOT/v2rayN/ServiceLib/Aether/PsiphonServerList.cs"
-# The license texts PattN carries for aether (AGPL-3.0) and psiphon-tunnel-core (GPL-3.0).
+# The license texts v2block carries for aether (AGPL-3.0) and psiphon-tunnel-core (GPL-3.0).
 LICENSE_SOURCE="$REPO_ROOT/licenses/aether"
+# A curl that gets by git what raw.githubusercontent.com refuses
+source "$SCRIPT_DIR/github-download.sh"
 
 # The release archive of the Aether core for a build, as CoreInfoManager names it for the check-update page: the
 # static musl builds on Linux, which run whatever the C library. Fails for a build that has none.
@@ -194,7 +196,7 @@ else:
 EOF
 }
 
-# Copies the license texts PattN carries, AGPL-3.0.txt (aether) and GPL-3.0.txt (psiphon-tunnel-core), into <folder>.
+# Copies the license texts v2block carries, AGPL-3.0.txt (aether) and GPL-3.0.txt (psiphon-tunnel-core), into <folder>.
 aether_license_texts() {
   local folder="$1" name
   for name in AGPL-3.0.txt GPL-3.0.txt; do
@@ -263,7 +265,7 @@ go_proxy_escape() {
 lyrebird_license() {
   local folder="$1" tag="$2" work="$3"
   local recipe="$work/pt-build.sh" module commit version
-  if ! curl -fsSL --retry 3 --retry-delay 5 -o "$recipe" "$AETHER_RAW_URL/refs/tags/$tag/pt-build.sh"; then
+  if ! curl -fsSL -o "$recipe" "$AETHER_RAW_URL/refs/tags/$tag/pt-build.sh"; then
     echo "[aether] pt-build.sh of $tag cannot be fetched" >&2
     return 1
   fi
@@ -310,7 +312,7 @@ aether_notice() {
 Programs in this folder
 =======================
 
-PattN ships these three programs from the patterniha/Aether release ${tag} and runs
+v2block ships these three programs from the patterniha/Aether release ${tag} and runs
 them as programs of their own. Each is under its own license, given below with
 the file in this folder that holds its text and where its source code is.
 
@@ -369,9 +371,9 @@ aether_bundle() {
 
 # Checks Psiphon's server list <list>, downloaded with the response headers <headers>, against the key written in
 # <key source> (PsiphonServerList.SigningKey, a C# string in parts), and puts it at <bin>/psiphon_servers.dat, with
-# the time it was published in <bin>/psiphon_servers.stamp. The port of PattNG's fetch-psiphon-servers.sh: the package
+# the time it was published in <bin>/psiphon_servers.stamp. The port of v2block's fetch-psiphon-servers.sh: the package
 # is unpacked for the check (zlib, then JSON with the entry text, the digest of the key and the signature); it must
-# name the key PattN carries by the digest of its text as written, hold at least 50 server entries
+# name the key v2block carries by the digest of its text as written, hold at least 50 server entries
 # (PsiphonServerList.MinimumEntries), and carry a signature that checks out (RSA PKCS#1 v1.5 with SHA-256 over the
 # entry text, as the client checks it). Fails, staging nothing, when a check fails.
 psiphon_stage() {
@@ -414,7 +416,7 @@ try:
 except binascii.Error:
     sys.exit("[psiphon-servers] the list is not encoded the way Psiphon writes it")
 if named != hashlib.sha256(key.encode("ascii")).digest():
-    sys.exit("[psiphon-servers] the list is signed with another key than the one PattN carries")
+    sys.exit("[psiphon-servers] the list is signed with another key than the one v2block carries")
 data = package["data"]
 entries = [line for line in data.split("\n") if line.strip()]
 if len(entries) < 50:
