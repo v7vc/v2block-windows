@@ -1,0 +1,55 @@
+name: Release v2block (Windows & Linux)
+
+on:
+  workflow_dispatch:
+    inputs:
+      run_id:
+        description: "Build run ID to take packages from"
+        required: true
+        default: "52301452791"
+      tag:
+        description: "Release tag"
+        required: true
+        default: "v8.0.6"
+
+permissions:
+  contents: write
+  actions: read
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Download packaged builds from the build run
+        uses: actions/download-artifact@v4
+        with:
+          pattern: v2block-*
+          path: dist
+          merge-multiple: true
+          run-id: ${{ inputs.run_id }}
+          github-token: ${{ github.token }}
+
+      - name: List packages
+        run: ls -lh dist
+
+      - name: Create GitHub Release and upload packages
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          cat > notes.md <<'EOF'
+          v2block for Windows and Linux.
+
+          Downloads:
+          - `v2block-windows-64.zip` — Windows x64
+          - `v2block-windows-86.zip` — Windows x86 (32-bit)
+          - `v2block-windows-arm64.zip` — Windows ARM64
+          - `v2block-linux-64.zip` — Linux x64
+          - `v2block-linux-arm64.zip` — Linux ARM64
+
+          Unzip and run the app inside. Licensed under GPL-3.0.
+          Credits: based on PattN by patterniha, itself a fork of v2rayN by 2dust.
+          EOF
+          gh release create "${{ inputs.tag }}" dist/*.zip \
+            --repo "$GITHUB_REPOSITORY" \
+            --title "v2block-windows ${{ inputs.tag }}" \
+            --notes-file notes.md
