@@ -1,6 +1,6 @@
 using System.Globalization;
+using System.Net.Security;
 using System.Security.Authentication;
-using System.Security.Cryptography.X509Certificates;
 
 namespace ServiceLib.Aether;
 
@@ -34,10 +34,10 @@ public sealed record PsiphonServersUpdateResult(
 public sealed record PsiphonListDownload(bool NotModified, DateTime? LastModifiedUtc = null);
 
 /// <summary>
-/// PattN (design 2.11): the update of the Psiphon server list the check-update window offers. The list is downloaded into
+/// v2block (design 2.11): the update of the Psiphon server list the check-update window offers. The list is downloaded into
 /// a temporary file, checked (Psiphon's signature and at least <see cref="PsiphonServerList.MinimumEntries" /> entries) and
 /// only then put in place of the list in use, with the time its server says it was published (the time of the download
-/// without one): PattNG checks a list only as a core starts, and a broken download here would replace a good list. No core
+/// without one): v2block checks a list only as a core starts, and a broken download here would replace a good list. No core
 /// needs to stop: the next core start unpacks the new list.
 /// </summary>
 public static class PsiphonServersUpdate
@@ -54,7 +54,7 @@ public static class PsiphonServersUpdate
     /// later than the one in use leaves it as it is; one that is not Psiphon's signed list with
     /// <see cref="PsiphonServerList.MinimumEntries" /> entries, by <paramref name="signingKey" />, is refused. A list in use
     /// that is not such a list itself (replaced by hand, or damaged) counts as none, whatever its time: any signed list
-    /// takes its place, as PattNG's download always replaces its copy. A cancellation of <paramref name="ct" /> throws
+    /// takes its place, as v2block's download always replaces its copy. A cancellation of <paramref name="ct" /> throws
     /// <see cref="OperationCanceledException" />.
     /// </summary>
     public static async Task<PsiphonServersUpdateResult> RunAsync(
@@ -122,17 +122,17 @@ public static class PsiphonServersUpdate
         }
     }
 
-    /// <summary>How long a download of the list may take, the body included (PattNG's fetch script: curl --max-time 180).</summary>
+    /// <summary>How long a download of the list may take, the body included (v2block's fetch script: curl --max-time 180).</summary>
     public static readonly TimeSpan DownloadLimit = TimeSpan.FromMinutes(3);
 
     /// <summary>
-    /// The download of PattN (<see cref="Downloader" />): a GET of <paramref name="url" /> through
+    /// The download of v2block (<see cref="Downloader" />): a GET of <paramref name="url" /> through
     /// <paramref name="proxy" />, or directly without one, with If-Modified-Since, so that a list no newer than the one in
     /// use is not sent again; the body goes into <paramref name="file" />, and the Last-Modified header is when the list
-    /// was published. TLS is 1.2 or 1.3, and the server's certificate is checked against <paramref name="chainPolicy" />
-    /// when given, the root store the settings name, as for every other download (DownloaderHelper). The whole download,
-    /// its body included, gets <paramref name="limit" /> (<see cref="DownloadLimit" /> by default); one that takes longer
-    /// throws a <see cref="TimeoutException" />.
+    /// was published. TLS is 1.2 or 1.3, and the server's certificate is checked by <paramref name="certificateCheck" />
+    /// when given, as every other download checks it with the root store the settings name (HttpClientHelper:
+    /// CertPemManager.ValidateRemoteCertificate). The whole download, its body included, gets <paramref name="limit" />
+    /// (<see cref="DownloadLimit" /> by default); one that takes longer throws a <see cref="TimeoutException" />.
     /// </summary>
     public static async Task<PsiphonListDownload> DownloadAsync(
         IWebProxy? proxy,
@@ -140,7 +140,7 @@ public static class PsiphonServersUpdate
         string file,
         DateTime? ifModifiedSinceUtc,
         CancellationToken ct = default,
-        X509ChainPolicy? chainPolicy = null,
+        RemoteCertificateValidationCallback? certificateCheck = null,
         TimeSpan? limit = null)
     {
         var handler = new SocketsHttpHandler
@@ -150,9 +150,9 @@ public static class PsiphonServersUpdate
             ConnectTimeout = TimeSpan.FromSeconds(30),
         };
         handler.SslOptions.EnabledSslProtocols = SslProtocols.Tls13 | SslProtocols.Tls12;
-        if (chainPolicy != null)
+        if (certificateCheck != null)
         {
-            handler.SslOptions.CertificateChainPolicy = chainPolicy;
+            handler.SslOptions.RemoteCertificateValidationCallback = certificateCheck;
         }
         var allowed = limit ?? DownloadLimit;
         // HttpClient.Timeout ends once the headers are in (ResponseHeadersRead); the body would have no limit.

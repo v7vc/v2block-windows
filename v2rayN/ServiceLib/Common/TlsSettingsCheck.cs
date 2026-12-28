@@ -1,10 +1,10 @@
 namespace ServiceLib.Common;
 
-// PattN: fork-only file, PattNG core/TlsSettingsCheck.kt.
+// v2block: fork-only file, v2block core/TlsSettingsCheck.kt.
 
 /// <summary>
-/// PattN: a TLS setting of a profile that the patterniha Xray-core fork would not apply, or with which it would not
-/// connect (PattNG TlsSettingsCheck.Error).
+/// v2block: a TLS setting of a profile that the patterniha Xray-core fork would not apply, or with which it would not
+/// connect (v2block TlsSettingsCheck.Error).
 /// </summary>
 public enum ETlsSettingsError
 {
@@ -32,8 +32,8 @@ public enum ETlsSettingsError
 }
 
 /// <summary>
-/// PattN: TLS settings of a profile that the patterniha Xray-core fork would not apply, or with which it would not
-/// connect, so that the server editor, and the WebAPI's, do not save them (PattNG core/TlsSettingsCheck.kt; read from
+/// v2block: TLS settings of a profile that the patterniha Xray-core fork would not apply, or with which it would not
+/// connect, so that the server editor, and the WebAPI's, do not save them (v2block core/TlsSettingsCheck.kt; read from
 /// the fork's transport/internet/tls and its WebSocket and HTTPUpgrade dialers). The fork builds the ClientHello with uTLS
 /// for every fingerprint but unsafe and passes uTLS no cipher suites and no curve preferences, so cipherSuites and
 /// curvePreferences apply with the unsafe fingerprint alone; those rules are for the profiles Xray runs (X1). The alpn
@@ -48,9 +48,9 @@ public static class TlsSettingsCheck
     private const string Http1 = "http/1.1";
 
     /// <summary>
-    /// Whether the check applies to <paramref name="profile" />, which is where PattN's editor shows cipherSuites,
+    /// Whether the check applies to <paramref name="profile" />, which is where v2block's editor shows cipherSuites,
     /// curvePreferences, alpn and the fingerprint: under TLS on VMess, VLESS, Shadowsocks, Trojan, SOCKS, HTTP and MASQUE,
-    /// as for the ECH outbound (NodeValidator.EchOutboundApplies); PattNG's editor offers TLS on the first four and MASQUE
+    /// as for the ECH outbound (NodeValidator.EchOutboundApplies); v2block's editor offers TLS on the first four and MASQUE
     /// alone. MASQUE over HTTP/3 takes no fingerprint and no cipherSuites, see <see cref="IsMasqueOverHttp3" />.
     /// Hysteria2, whose editor disables these fields, WireGuard and Aether, which have no TLS settings, and the types
     /// sing-box alone runs are left out.
@@ -65,7 +65,7 @@ public static class TlsSettingsCheck
     /// <summary>
     /// Whether <paramref name="profile" /> is MASQUE that the fork runs over HTTP/3, as it does unless its alpn has h2 and
     /// not h3 (the fork's MASQUE dialer): QUIC with Go's crypto/tls, which takes no fingerprint and, TLS 1.3 alone, no
-    /// cipherSuites, but curvePreferences, session resumption and ECH (PattNG CoreOutboundBuilder.toOutboundMasque). Its
+    /// cipherSuites, but curvePreferences, session resumption and ECH (v2block CoreOutboundBuilder.toOutboundMasque). Its
     /// editor disables those two, and its outbound leaves them out.
     /// </summary>
     public static bool IsMasqueOverHttp3(ProfileItem profile)
@@ -113,8 +113,8 @@ public static class TlsSettingsCheck
     /// <summary>
     /// Whether <paramref name="profile" />, run by <paramref name="core" />, holds cipherSuites the fork would not apply:
     /// cipherSuites that are not blank, with a fingerprint other than unsafe, which the fork lowercases before it looks it
-    /// up. PattN gives Xray <paramref name="defaultFingerprint" />, the default of the settings
-    /// (CoreBasicItem.DefFingerprint), in place of an empty fingerprint, where PattNG gives Chrome's; an empty one there as
+    /// up. v2block gives Xray <paramref name="defaultFingerprint" />, the default of the settings
+    /// (CoreBasicItem.DefFingerprint), in place of an empty fingerprint, where v2block gives Chrome's; an empty one there as
     /// well is the fork's own, which is not unsafe. False where the check does not apply, and for a core other than Xray
     /// (X1): sing-box builds the ClientHello with Go's crypto/tls for an empty fingerprint and applies the cipher suites.
     /// </summary>

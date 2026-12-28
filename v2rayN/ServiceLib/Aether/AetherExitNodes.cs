@@ -1,7 +1,7 @@
 namespace ServiceLib.Aether;
 
 /// <summary>
-/// PattN: what the exit-node lists of the Aether editor and the WARP keys window show (PattNG ui/server/ExitNodes.kt).
+/// v2block: what the exit-node lists of the Aether editor and the WARP keys window show (v2block ui/server/ExitNodes.kt).
 /// </summary>
 public static class AetherExitNodes
 {

@@ -22,14 +22,15 @@ public class NodeValidator
     private static readonly HashSet<string> SingboxShadowsocksAllowedTransports =
         [nameof(ETransport.raw), nameof(ETransport.ws)];
 
-    public static NodeValidatorResult Validate(ProfileItem item, ECoreType coreType)
+    // v2block: with the version of the core, null where it is not known
+    public static NodeValidatorResult Validate(ProfileItem item, ECoreType coreType, SemanticVersion? coreVersion = null)
     {
         var v = new ValidationContext();
-        ValidateNodeAndCoreSupport(item, coreType, v);
+        ValidateNodeAndCoreSupport(item, coreType, coreVersion ?? SemanticVersion.Zero, v);
         return v.ToResult();
     }
 
-    // PattN: the ECH outbound is parsed strictly, because every read of a parsed object that repeats
+    // v2block: the ECH outbound is parsed strictly, because every read of a parsed object that repeats
     // a key throws; comments are allowed, as in the other JSON fields
     private static readonly JsonDocumentOptions EchOutboundDocumentOptions = new()
     {
@@ -38,7 +39,7 @@ public class NodeValidator
     };
 
     /// <summary>
-    ///     PattN: the ECH outbound applies where the editor shows it: TLS on the protocols Xray runs,
+    ///     v2block: the ECH outbound applies where the editor shows it: TLS on the protocols Xray runs,
     ///     apart from WireGuard, which has no TLS settings, and Aether, whose outbound reaches its core on
     ///     the loopback address. Anywhere else it is kept, but neither checked nor used.
     /// </summary>
@@ -51,7 +52,7 @@ public class NodeValidator
     }
 
     /// <summary>
-    ///     PattN: the ECH outbound is a whole Xray outbound that the ECH config query is sent through
+    ///     v2block: the ECH outbound is a whole Xray outbound that the ECH config query is sent through
     ///     (tlsSettings.echSockopt.dialerProxy), so it has to be a JSON object with a tag of its own,
     ///     and it only applies together with EchConfigList.
     /// </summary>
@@ -62,7 +63,7 @@ public class NodeValidator
     }
 
     /// <summary>
-    ///     PattN: <see cref="ValidateEchOutbound(ProfileItem)" />, also giving the parsed ECH outbound
+    ///     v2block: <see cref="ValidateEchOutbound(ProfileItem)" />, also giving the parsed ECH outbound
     ///     when it is set, applies, and is valid.
     /// </summary>
     public static string? ValidateEchOutbound(ProfileItem item, out JsonObject? echOutbound)
@@ -103,7 +104,7 @@ public class NodeValidator
     }
 
     /// <summary>
-    ///     PattN: the tag of an outbound written as JSON, read the way Xray reads it, where the last of
+    ///     v2block: the tag of an outbound written as JSON, read the way Xray reads it, where the last of
     ///     repeated keys wins. Reading a member of a parsed object that repeats a key would throw.
     /// </summary>
     public static string? GetOutboundTag(JsonObject outbound)
@@ -114,7 +115,8 @@ public class NodeValidator
                 : null;
     }
 
-    private static void ValidateNodeAndCoreSupport(ProfileItem item, ECoreType coreType, ValidationContext v)
+    private static void ValidateNodeAndCoreSupport(ProfileItem item, ECoreType coreType, SemanticVersion coreVersion,
+        ValidationContext v)
     {
         if (item.ConfigType is EConfigType.Custom)
         {
@@ -136,7 +138,7 @@ public class NodeValidator
             return;
         }
 
-        // PattN: an Aether profile has checks of its own
+        // v2block: an Aether profile has checks of its own
         if (item.ConfigType is EConfigType.Aether)
         {
             ValidateAether(item, coreType, v);
@@ -168,10 +170,58 @@ public class NodeValidator
             {
                 v.Error(string.Format(ResUI.MsgCoreNotSupportProtocol, nameof(ECoreType.Xray), item.ConfigType));
             }
+            // v2block: patterniha/Xray-core allows plain VLESS and Trojan to a public address, which upstream refuses
+            // if (InsecureNodeChecker.IsInsecure(item, coreType))
+            // {
+            //     v.Error(ResUI.MsgInsecureXrayNode);
+            // }
+        }
+        var muxExtra = item.GetMuxExtra();
+        var protocolExtra = item.GetProtocolExtra();
+
+        // MUX Specifics
+        if (coreType == ECoreType.Xray && muxExtra.Xray?.Enabled == true)
+        {
+            if (!Global.XrayMuxSupportConfigType.Contains(item.ConfigType))
+            {
+                v.Warning(string.Format(ResUI.MsgMuxNotSupport4Ray, item.ConfigType));
+            }
+            if ((protocolExtra.Flow ?? string.Empty).StartsWith("xtls", StringComparison.OrdinalIgnoreCase))
+            {
+                v.Warning(string.Format(ResUI.MsgOptionsConflict, "XTLS", "MUX"));
+            }
+        }
+        if (coreType == ECoreType.sing_box && muxExtra.SingBox?.Enabled == true)
+        {
+            if (!Global.SingboxMuxSupportConfigType.Contains(item.ConfigType))
+            {
+                v.Warning(string.Format(ResUI.MsgMuxNotSupport4Sbox, item.ConfigType));
+            }
+            var profileMux = muxExtra.SingBox;
+            var connectionsMode = profileMux?.MaxConnections is > 0 || profileMux?.MaxStreams is not > 0;
+            if (connectionsMode)
+            {
+                if (profileMux?.MaxStreams is > 0)
+                {
+                    v.Warning(string.Format(ResUI.MsgMuxMaxStreamsIgnored, profileMux.MaxStreams));
+                }
+
+                var maxConnections = profileMux?.MaxConnections;
+                if (profileMux?.MinStreams is > 0 && maxConnections is not > 0)
+                {
+                    v.Warning(string.Format(ResUI.MsgMuxMinStreamsRequiresMaxConnections, profileMux.MinStreams));
+                }
+            }
+            else
+            {
+                if (profileMux?.MinStreams is > 0)
+                {
+                    v.Warning(string.Format(ResUI.MsgMuxMinStreamsIgnored, profileMux.MinStreams));
+                }
+            }
         }
 
         // Protocol Specifics
-        var protocolExtra = item.GetProtocolExtra();
         switch (item.ConfigType)
         {
             case EConfigType.VMess:
@@ -198,13 +248,6 @@ public class NodeValidator
                 break;
         }
 
-        if (coreType is ECoreType.Xray
-            && (protocolExtra.Flow ?? string.Empty).StartsWith("xtls", StringComparison.OrdinalIgnoreCase)
-            && item.MuxEnabled == true)
-        {
-            v.Warning(string.Format(ResUI.MsgOptionsConflict, "XTLS", "Mux.Cool"));
-        }
-
         if (item.GetNetwork() is nameof(ETransport.ws)
             && item.EchConfigList.IsNullOrEmpty()
             && item.GetAlpn()?.FirstOrDefault() is "h3" or "h2")
@@ -216,20 +259,18 @@ public class NodeValidator
         // TLS & Security
         if (item.StreamSecurity == Global.StreamSecurity)
         {
-            var isCertProvided = !item.Cert.IsNullOrEmpty();
+            // v2block: sing-box knows certificate_sha256 since 1.15. An older one gets no pin (SingboxCompatPatchService)
+            // and checks nothing with Allow Insecure, of which upstream no longer warns
+            var takesCertSha = coreType != ECoreType.sing_box || coreVersion > new SemanticVersion(1, 14, int.MaxValue);
+            var isCertProvided = !item.Cert.IsNullOrEmpty() || (takesCertSha && !item.CertSha.IsNullOrEmpty());
             if (!item.Cert.IsNullOrEmpty() && CertPemManager.ParsePemChain(item.Cert).Count == 0)
             {
                 v.Error(string.Format(ResUI.MsgInvalidProperty, ResUI.TbFullCertTips));
                 isCertProvided = false;
             }
 
-            if ((coreType == ECoreType.Xray
-                && item.GetAllowInsecure()
-                && !isCertProvided
-                && item.CertSha.IsNullOrEmpty())
-                || (coreType == ECoreType.sing_box
-                    && item.GetAllowInsecure()
-                    && !isCertProvided))
+            if (item.GetAllowInsecure()
+                && !isCertProvided)
             {
                 if (coreType == ECoreType.Xray)
                 {
@@ -261,7 +302,7 @@ public class NodeValidator
             }
         }
 
-        // PattN: the checks made when an ECH outbound is saved, made again for imported profiles
+        // v2block: the checks made when an ECH outbound is saved, made again for imported profiles
         var echOutboundError = ValidateEchOutbound(item);
         if (echOutboundError != null)
         {
@@ -270,12 +311,12 @@ public class NodeValidator
     }
 
     /// <summary>
-    ///     PattN: an Aether profile needs no endpoint (PattNG LauncherManager): without a pinned one its core scans,
+    ///     v2block: an Aether profile needs no endpoint (v2block LauncherManager): without a pinned one its core scans,
     ///     and a protocol of two hops names them elsewhere. Its outbound is a SOCKS one to its core on the loopback
     ///     address, so neither the TLS, REALITY nor ECH outbound checks apply to it. Xray alone runs it, once Xray
     ///     can build that outbound (<see cref="Global.XraySupportConfigType" />); sing-box refuses it as any type it
     ///     does not run. Its finalMask is that of its exit-node freedom: blank or a JSON object, as the Aether editor
-    ///     of PattNG checks it.
+    ///     of v2block checks it.
     /// </summary>
     private static void ValidateAether(ProfileItem item, ECoreType coreType, ValidationContext v)
     {

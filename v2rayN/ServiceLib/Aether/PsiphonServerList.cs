@@ -4,7 +4,7 @@ using System.IO.Compression;
 namespace ServiceLib.Aether;
 
 /// <summary>
-/// The server list Psiphon's client starts with (PattNG core/PsiphonServerList.kt). It is the signed, compressed list
+/// The server list Psiphon's client starts with (v2block core/PsiphonServerList.kt). It is the signed, compressed list
 /// the client downloads for itself, kept as psiphon_servers.dat: every release ships the newest one, and the
 /// check-update page replaces it. The client takes it only as a plain file of server entries, so the list is checked
 /// and unpacked beside the identity files once per version of the file. A list without Psiphon's signature is not
@@ -109,7 +109,7 @@ public static partial class PsiphonServerList
 
     /// <summary>
     /// The fewest server entries a list needs to take the place of the one in use, as the release build checks the list
-    /// it ships (PattNG fetch-psiphon-servers.sh): fewer is not the list.
+    /// it ships (v2block fetch-psiphon-servers.sh): fewer is not the list.
     /// </summary>
     public const int MinimumEntries = 50;
 
@@ -166,12 +166,12 @@ public static partial class PsiphonServerList
     }
 
     /// <summary>
-    /// The copy at start (design 2.11, PattNG SettingsManager.initAssets): the list shipped with this release at
+    /// The copy at start (design 2.11, v2block SettingsManager.initAssets): the list shipped with this release at
     /// <paramref name="bundled" /> goes over the list in use at <paramref name="active" /> when there is none, or when it
     /// was published, as <paramref name="stamp" /> says, after the list in use was (<see cref="BundledListGoesOver" />).
     /// The copy takes the publication time, so that the next release is compared with the list, not with the copy; without
     /// a usable stamp it takes the time of the copy, and only a missing list is filled. True when the list was put in
-    /// place; a failure keeps the list in use, with the reason in the log, and never ends the start it runs in (PattNG
+    /// place; a failure keeps the list in use, with the reason in the log, and never ends the start it runs in (v2block
     /// initAssets catches every exception of the copy).
     /// </summary>
     public static bool InstallBundled(string bundled, string stamp, string active)
@@ -206,7 +206,7 @@ public static partial class PsiphonServerList
     {
         var seconds = AetherDigits.ToLongOrNull(stamp?.Trim());
         // A number of seconds past the last time a file can be given, the end of year 9999, is no publication time either:
-        // a stamp written in milliseconds by mistake, say. PattNG's bound is what a long holds in milliseconds.
+        // a stamp written in milliseconds by mistake, say. v2block's bound is what a long holds in milliseconds.
         if (seconds is not > 0 || seconds.Value > DateTimeOffset.MaxValue.ToUnixTimeSeconds())
         {
             return 0L;
@@ -217,9 +217,9 @@ public static partial class PsiphonServerList
     /// <summary>
     /// Whether the bundled list, published at <paramref name="publishedAt" /> (milliseconds since the epoch), goes over
     /// <paramref name="copy" />: when there is no copy, or when the list was published after the copy was made and the
-    /// copy is not a file the user picked. A copy's time is when it was downloaded or, for one PattN copied out, when its
+    /// copy is not a file the user picked. A copy's time is when it was downloaded or, for one v2block copied out, when its
     /// list was published; a download holds the list as published up to that moment, so a later publication is a newer
-    /// list and an earlier one is not. PattN has no list the user picks by hand, so its callers leave
+    /// list and an earlier one is not. v2block has no list the user picks by hand, so its callers leave
     /// <paramref name="keptByUser" /> false.
     /// </summary>
     public static bool BundledListGoesOver(string copy, long publishedAt, bool keptByUser = false)
@@ -250,7 +250,7 @@ public static partial class PsiphonServerList
     /// <summary>
     /// The countries in <paramref name="line" /> when it is the core's report of what Psiphon can leave from, else null.
     /// Psiphon reports them at every start, from every server it knows, discovered ones included, so they can name
-    /// countries the list shipped with PattN does not.
+    /// countries the list shipped with v2block does not.
     /// </summary>
     public static List<string>? RegionsOf(string line)
     {
@@ -400,7 +400,7 @@ public static partial class PsiphonServerList
 
     /// <summary>
     /// The text of the member <paramref name="name" /> of <paramref name="json" /> when it is a string, a number or a
-    /// boolean, as PattNG's Gson reads it; null for anything else or no such member. A member written twice counts with
+    /// boolean, as v2block's Gson reads it; null for anything else or no such member. A member written twice counts with
     /// its last value, as Gson keeps it.
     /// </summary>
     private static string? PrimitiveOf(JsonElement json, string name)

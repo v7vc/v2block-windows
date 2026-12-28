@@ -1,7 +1,7 @@
 namespace ServiceLib.Aether;
 
 /// <summary>
-/// PattN: the names an Aether core sends to Xray before its tunnel is up (design 2.7.6 point 3, critique 11). The core
+/// v2block: the names an Aether core sends to Xray before its tunnel is up (design 2.7.6 point 3, critique 11). The core
 /// hands every name to its upstream unresolved (socks5h), so Xray looks it up for the freedom exit-node; in TUN mode its
 /// DNS would send a name that is not protected to the remote DNS, through the proxy, which is the Aether outbound whose
 /// core is not up yet. CoreConfigContextBuilder adds these names to the protected domains, which the direct DNS answers.

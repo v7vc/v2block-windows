@@ -910,7 +910,7 @@ public class Utils
     }
 
     /// <summary>
-    /// PattN: whether the OS keeps IPv6 off on new interfaces, where a TUN asked for an IPv6 address or
+    /// v2block: whether the OS keeps IPv6 off on new interfaces, where a TUN asked for an IPv6 address or
     /// route does not start: Windows with DisabledComponents turning IPv6 off on native interfaces (0x10,
     /// which 0xFF includes; Windows applies it at the next restart), Linux with
     /// net.ipv6.conf.default.disable_ipv6 set or without the IPv6 stack (ipv6.disable=1). It reads these
@@ -939,7 +939,7 @@ public class Utils
     }
 
     /// <summary>
-    /// PattN: whether a DisabledComponents value turns IPv6 off on native (nontunnel) interfaces. Wintun's
+    /// v2block: whether a DisabledComponents value turns IPv6 off on native (nontunnel) interfaces. Wintun's
     /// adapter is one (IF_TYPE_PROP_VIRTUAL); the tunnel interfaces are Windows' own 6to4, ISATAP, Teredo and
     /// IP-HTTPS ones.
     /// </summary>
@@ -949,7 +949,7 @@ public class Utils
     }
 
     /// <summary>
-    /// PattN: whether a disable_ipv6 sysctl value turns IPv6 off; the kernel takes any nonzero number as off.
+    /// v2block: whether a disable_ipv6 sysctl value turns IPv6 off; the kernel takes any nonzero number as off.
     /// </summary>
     public static bool IsIPv6DisabledBySysctl(string? value)
     {
@@ -990,7 +990,7 @@ public class Utils
     {
         try
         {
-            // PattN builds are versioned "x.y.z-P<n>"; only the informational version keeps the suffix
+            // v2block builds are versioned "x.y.z-P<n>"; only the informational version keeps the suffix
             var infoVersion = Assembly.GetExecutingAssembly()?.GetCustomAttribute<AssemblyInformationalVersionAttribute>()?.InformationalVersion;
             if (infoVersion.IsNotEmpty())
             {
@@ -1040,7 +1040,7 @@ public class Utils
         return Guid.TryParse(strSrc, out _);
     }
 
-    private static Dictionary<string, string> GetSystemHosts(string hostFile)
+    public static Dictionary<string, string> GetSystemHosts(string hostFile)
     {
         var systemHosts = new Dictionary<string, string>();
         try
@@ -1049,56 +1049,31 @@ public class Utils
             {
                 return systemHosts;
             }
-            var hosts = File.ReadAllText(hostFile).Replace("\r", "");
-            var hostsList = hosts.Split(new[] { '\n' }, StringSplitOptions.RemoveEmptyEntries);
 
-            foreach (var host in hostsList)
+            foreach (var rawLine in File.ReadLines(hostFile))
             {
-                // Trim whitespace
-                var line = host.Trim();
-
-                // Skip comments and empty lines
-                if (line.IsNullOrEmpty() || line.StartsWith("#"))
-                {
-                    continue;
-                }
-
-                // Strip inline comments
-                var commentIndex = line.IndexOf('#');
-                if (commentIndex >= 0)
-                {
-                    line = line.Substring(0, commentIndex).Trim();
-                }
+                var commentIndex = rawLine.IndexOf('#');
+                var line = (commentIndex >= 0 ? rawLine[..commentIndex] : rawLine).Trim();
                 if (line.IsNullOrEmpty())
                 {
                     continue;
                 }
 
-                var hostItem = line.Split(new[] { ' ', '\t' }, StringSplitOptions.RemoveEmptyEntries);
-                if (hostItem.Length < 2)
+                var hostItem = line.Split([' ', '\t'], StringSplitOptions.RemoveEmptyEntries);
+                if (hostItem.Length < 2 || !IsIpAddress(hostItem[0]))
                 {
                     continue;
                 }
 
                 var ipAddress = hostItem[0];
-                var domain = hostItem[1];
-
-                // Validate IP address
-                if (!IsIpAddress(ipAddress))
+                foreach (var domain in hostItem.Skip(1))
                 {
-                    continue;
+                    if (domain.Length <= 255)
+                    {
+                        systemHosts[domain] = ipAddress;
+                    }
                 }
-
-                // Validate domain name
-                if (domain.IsNullOrEmpty() || domain.Length > 255)
-                {
-                    continue;
-                }
-
-                systemHosts[domain] = ipAddress;
             }
-
-            return systemHosts;
         }
         catch (Exception ex)
         {

@@ -4,9 +4,9 @@ using System.IO.Compression;
 namespace ServiceLib.Aether;
 
 /// <summary>
-/// The programs of the Aether core in bin/aether (PattNG AetherCoreManager binary, psiphonBinary and transportBinary,
+/// The programs of the Aether core in bin/aether (v2block AetherCoreManager binary, psiphonBinary and transportBinary,
 /// and isSupported, isPsiphonSupported and isTorTransportsSupported), and the unpacking of a release archive of the core
-/// into that folder. PattNG ships the three programs in its APK; PattN downloads them from patterniha/Aether's releases
+/// into that folder. v2block ships the three programs in its APK; v2block downloads them from patterniha/Aether's releases
 /// on the check-update page, and its release archives bundle them.
 /// </summary>
 public static class AetherBinaries
@@ -36,7 +36,7 @@ public static class AetherBinaries
     public static string LyrebirdFile => FileIn(Folder, LyrebirdName);
 
     /// <summary>
-    /// The notice PattN's release archives and packages put beside the three programs (package-aether.sh, critique 28):
+    /// The notice v2block's release archives and packages put beside the three programs (package-aether.sh, critique 28):
     /// their names, their licenses (AGPL-3.0 for aether, GPL-3.0 for psiphon-tunnel-core, a BSD license for lyrebird),
     /// the files beside them that hold the license texts, and where their source code is. The Help menu opens it.
     /// </summary>
@@ -52,7 +52,7 @@ public static class AetherBinaries
 
     /// <summary>
     /// bin/aether/NOTICE.txt in the program's own folder, where a release put it. It is read there rather than in
-    /// <see cref="Folder" />: where PattN keeps its data in the local application data folder, the copy of bin made at
+    /// <see cref="Folder" />: where v2block keeps its data in the local application data folder, the copy of bin made at
     /// the first start is never refreshed by an upgrade (as AetherPaths.BundledPsiphonServersFile).
     /// </summary>
     public static string BundledNoticeFile => Path.Combine(Utils.GetBaseDirectory("bin"), nameof(ECoreType.aether), NoticeName);
@@ -79,13 +79,13 @@ public static class AetherBinaries
         return (os == OSPlatform.OSX ? "open" : "xdg-open", file);
     }
 
-    /// <summary>Whether the core is there to run (PattNG isSupported).</summary>
+    /// <summary>Whether the core is there to run (v2block isSupported).</summary>
     public static bool IsCoreAvailable() => IsRunnable(CoreFile);
 
-    /// <summary>Whether the Psiphon client is there to run; without it a profile with Psiphon cannot connect (PattNG isPsiphonSupported).</summary>
+    /// <summary>Whether the Psiphon client is there to run; without it a profile with Psiphon cannot connect (v2block isPsiphonSupported).</summary>
     public static bool IsPsiphonAvailable() => IsRunnable(PsiphonFile);
 
-    /// <summary>Whether lyrebird is there to run; without it Tor has no bridges where it is blocked (PattNG isTorTransportsSupported).</summary>
+    /// <summary>Whether lyrebird is there to run; without it Tor has no bridges where it is blocked (v2block isTorTransportsSupported).</summary>
     public static bool IsLyrebirdAvailable() => IsRunnable(LyrebirdFile);
 
     /// <summary>The file of the program <paramref name="name" /> in <paramref name="folder" />: name.exe on Windows.</summary>
@@ -102,8 +102,8 @@ public static class AetherBinaries
     }
 
     /// <summary>
-    /// Whether <paramref name="file" /> can be run (PattNG File.canExecute): it exists and, outside Windows, has an
-    /// execute bit, without which neither PattN nor the core can start it.
+    /// Whether <paramref name="file" /> can be run (v2block File.canExecute): it exists and, outside Windows, has an
+    /// execute bit, without which neither v2block nor the core can start it.
     /// </summary>
     public static bool IsRunnable(string file)
     {
@@ -128,7 +128,7 @@ public static class AetherBinaries
 
     /// <summary>
     /// Outside Windows, gives each of the three programs in <paramref name="folder" /> that is there its execute bits,
-    /// at start and after an update: without them the core cannot start a helper, nor PattN the core.
+    /// at start and after an update: without them the core cannot start a helper, nor v2block the core.
     /// </summary>
     public static async Task SetExecutableAsync(string folder)
     {
@@ -154,7 +154,7 @@ public static class AetherBinaries
     /// ("._name", which an archive made on a Mac can carry beside each file) are left out. The archive's LICENSES folder
     /// is the one folder kept (<see cref="LicensesFolderName" />): its files go into folder/LICENSES with the folders
     /// they are in there, and replace the LICENSES folder of an earlier build. A file already in the folder is replaced,
-    /// and no other file of the folder is touched, so that an archive without LICENSES leaves PattN's notice, the
+    /// and no other file of the folder is touched, so that an archive without LICENSES leaves v2block's notice, the
     /// license texts beside it and an earlier LICENSES folder as they are.
     /// </summary>
     /// <returns>The files written, relative to the folder with '/', in the order of the archive.</returns>

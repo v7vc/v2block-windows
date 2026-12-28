@@ -20,16 +20,16 @@ public enum AetherRole
 
 /// <summary>
 /// Where the programs of the Aether core and its state are: the folders of <see cref="AetherPaths" /> and
-/// <see cref="AetherBinaries" /> in PattN, a test's own folders in tests.
+/// <see cref="AetherBinaries" /> in v2block, a test's own folders in tests.
 /// </summary>
 /// <param name="ConfigDir">guiConfigs, which holds the working folder of the cores and the Psiphon datastores.</param>
 /// <param name="BinDir">bin/aether, which holds the core and its helpers.</param>
 public sealed record AetherFolders(string ConfigDir, string BinDir)
 {
-    /// <summary>The folders of this PattN.</summary>
+    /// <summary>The folders of this v2block.</summary>
     public static AetherFolders Default()
     {
-        // bin/aether by its path alone: AetherBinaries.Folder would create the folder for a PattN that never runs Aether.
+        // bin/aether by its path alone: AetherBinaries.Folder would create the folder for a v2block that never runs Aether.
         return new AetherFolders(Utils.GetConfigPath(), Path.Combine(Utils.GetBinPath(""), nameof(ECoreType.aether)));
     }
 
@@ -68,14 +68,14 @@ public interface IAetherCoreProcess : IDisposable
     /// <summary>
     /// Kills the process and every process it started; true when it is gone within <paramref name="wait" />. The core
     /// has no signal handling, and its Psiphon client survives a kill of the core alone, holding its listener and its
-    /// datastore lock (PattNG AetherCoreManager.end).
+    /// datastore lock (v2block AetherCoreManager.end).
     /// </summary>
     Task<bool> KillAsync(TimeSpan wait);
 }
 
 /// <summary>
-/// One spawned Aether core (design 2.6.1, PattNG AetherCoreManager.startProcess and end). PattN's
-/// <see cref="Services.ProcessService" /> takes one argument string, hands the core the terminal PattN was started from
+/// One spawned Aether core (design 2.6.1, v2block AetherCoreManager.startProcess and end). v2block's
+/// <see cref="Services.ProcessService" /> takes one argument string, hands the core the terminal v2block was started from
 /// and kills the core without what it started, each of which is wrong for the core, which is why it has a class of its
 /// own: its arguments go one by one (no quoting rule can change a word), its stdin is a pipe closed at once (the core asks
 /// for its settings only on a terminal), stdout and stderr are read line by line, without colour codes, and a stop kills
@@ -115,7 +115,7 @@ public sealed class AetherProcess : IAetherCoreProcess
 
     public Task<int> Exited { get; }
 
-    /// <summary>The process itself, for the Windows job object PattN's cores end with.</summary>
+    /// <summary>The process itself, for the Windows job object v2block's cores end with.</summary>
     internal Process Process => _process;
 
     /// <summary>
@@ -129,11 +129,11 @@ public sealed class AetherProcess : IAetherCoreProcess
     /// of the working folder, or those of <paramref name="keysDir" />, where a renewal gathers its new keys; with the
     /// session's Psiphon datastore or the one of every other core, since the client holds its datastore under a lock and a
     /// second client on the same one gives up after a second; with the Psiphon client named when it is there; and without
-    /// colour codes. Nothing else of PattNG's Android environment is set: desktop programs read the system's roots and
+    /// colour codes. Nothing else of v2block's Android environment is set: desktop programs read the system's roots and
     /// resolvers, and HOME stays the user's, where the core looks for Tor Browser's transports. The core takes every
-    /// setting a flag gives from an AETHER_ variable as well, and its log filter from RUST_LOG: whatever of them PattN's
+    /// setting a flag gives from an AETHER_ variable as well, and its log filter from RUST_LOG: whatever of them v2block's
     /// own environment holds (a user who runs the aether command line too may keep some) is left out, so that the core
-    /// runs as its arguments say, the ports, names and readiness PattN works out from them included.
+    /// runs as its arguments say, the ports, names and readiness v2block works out from them included.
     /// </summary>
     public static ProcessStartInfo StartInfo(AetherFolders folders, IReadOnlyList<string> arguments, AetherRole role, string? keysDir = null)
     {
@@ -235,7 +235,7 @@ public sealed class AetherProcess : IAetherCoreProcess
     }
 
     /// <summary>
-    /// Whether <paramref name="name" />, a variable of PattN's own environment, is one the core reads its settings or its
+    /// Whether <paramref name="name" />, a variable of v2block's own environment, is one the core reads its settings or its
     /// log filter from (see <see cref="StartInfo" />): a name the system compares without case on Windows.
     /// </summary>
     public static bool IsCoreSetting(string name)
@@ -300,9 +300,9 @@ public sealed class AetherProcess : IAetherCoreProcess
 }
 
 /// <summary>
-/// Cores PattN left behind on Linux and macOS, where no job object ends them with PattN (design 2.6.6, PattNG reapStale):
-/// each core writes a file with its process id and start time, and the next core PattN starts kills a process that still
-/// matches a file, unless it is a core PattN runs now.
+/// Cores v2block left behind on Linux and macOS, where no job object ends them with v2block (design 2.6.6, v2block reapStale):
+/// each core writes a file with its process id and start time, and the next core v2block starts kills a process that still
+/// matches a file, unless it is a core v2block runs now.
 /// </summary>
 public static class AetherLeftovers
 {
@@ -385,7 +385,7 @@ public static class AetherLeftovers
     /// Whether the process that runs under the id of <paramref name="entry" /> is the core the file names: it runs
     /// <paramref name="coreFile" /> (on Linux and macOS by its real path, see <see cref="RealPathOf" />), and it started
     /// when the file says, by its start since boot where both are known (on Linux, where .NET derives the start time from
-    /// the wall clock, which a clock step moves between two runs of PattN), or else at the time written down, within a
+    /// the wall clock, which a clock step moves between two runs of v2block), or else at the time written down, within a
     /// second. A process id the system gave to another program since, or a process whose start or program cannot be read,
     /// is never killed.
     /// </summary>
@@ -491,7 +491,7 @@ public static class AetherLeftovers
 
     /// <summary>
     /// Kills, with what it started, the core <paramref name="pidFile" /> names when it still runs, and removes the file;
-    /// a core <paramref name="isLive" /> says PattN runs now, whose file it is, keeps both. The process id is asked about
+    /// a core <paramref name="isLive" /> says v2block runs now, whose file it is, keeps both. The process id is asked about
     /// once the file was read: a core writes its file after it is known to run.
     /// </summary>
     public static void Reap(string pidFile, string coreFile, Func<int, bool>? isLive = null)

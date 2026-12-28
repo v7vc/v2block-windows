@@ -1,8 +1,8 @@
 namespace ServiceLib.Aether;
 
 /// <summary>
-/// Where the Aether core and PattN keep the WARP keys and the other state of Aether: folders of guiConfigs, never of
-/// bin/aether, which the core updater empties of its sub-folders and whose files it replaces. The names are PattNG's
+/// Where the Aether core and v2block keep the WARP keys and the other state of Aether: folders of guiConfigs, never of
+/// bin/aether, which the core updater empties of its sub-folders and whose files it replaces. The names are v2block's
 /// (AetherIdentityManager.kt, AetherCoreManager.kt, PsiphonServerList.kt).
 /// </summary>
 public static class AetherPaths
@@ -114,7 +114,7 @@ public static class AetherPaths
 
     /// <summary>
     /// The list shipped in the release archive, beside the geo files. Read from the program's own bin folder: where
-    /// PattN keeps its data in the local application data folder, the bin copied there at the first start is never
+    /// v2block keeps its data in the local application data folder, the bin copied there at the first start is never
     /// refreshed by an upgrade.
     /// </summary>
     public static string BundledPsiphonServersFile => Path.Combine(Utils.GetBaseDirectory("bin"), PsiphonServersFileName);

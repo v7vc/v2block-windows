@@ -3,7 +3,7 @@ using System.Threading.Channels;
 
 namespace ServiceLib.Aether;
 
-/// <summary>Where a latency test of a profile that needs an Aether core goes (PattNG AetherDelayTester.Route).</summary>
+/// <summary>Where a latency test of a profile that needs an Aether core goes (v2block AetherDelayTester.Route).</summary>
 public enum AetherTestRoute
 {
     /// <summary>Through the live session, which runs the core the test needs, on the port its configuration dials.</summary>
@@ -20,7 +20,7 @@ public enum AetherTestRoute
 }
 
 /// <summary>
-/// The live session as a test sees it (PattNG LiveSession): the arguments its core was started with, the port of its
+/// The live session as a test sees it (v2block LiveSession): the arguments its core was started with, the port of its
 /// listener, whether that listener carries traffic yet, and the key of the exit-node its core dials out through
 /// (<see cref="AetherExit.Key" />).
 /// </summary>
@@ -50,7 +50,7 @@ public sealed record AetherTestResult(int Delay, string? Reason = null)
 /// </summary>
 public delegate Task<int> AetherTestProbe(int port, Func<TimeSpan> left, CancellationToken ct);
 
-/// <summary>What <see cref="AetherDelayTester" /> works with: PattN's own in <see cref="Default" />, fakes in tests.</summary>
+/// <summary>What <see cref="AetherDelayTester" /> works with: v2block's own in <see cref="Default" />, fakes in tests.</summary>
 public sealed class AetherTestHost
 {
     /// <summary>The Aether cores: the live session, and the core of the test's own.</summary>
@@ -92,10 +92,10 @@ public sealed class AetherTestHost
     /// <summary>The budget of a test, the start of its tunnel included (<see cref="AetherCoreManager.TestBudget" />).</summary>
     public TimeSpan Budget { get; init; } = AetherCoreManager.TestBudget;
 
-    /// <summary>How often a test looks whether its tunnel is up (PattNG POLL_INTERVAL_MS).</summary>
+    /// <summary>How often a test looks whether its tunnel is up (v2block POLL_INTERVAL_MS).</summary>
     public TimeSpan Poll { get; init; } = AetherDelayTester.PollInterval;
 
-    /// <summary>What PattN's own tests run with.</summary>
+    /// <summary>What v2block's own tests run with.</summary>
     public static AetherTestHost Default()
     {
         return new AetherTestHost
@@ -175,7 +175,7 @@ public sealed class AetherTestHost
 }
 
 /// <summary>
-/// Latency tests of the profiles that need an Aether core (design 2.12.2, PattNG core/AetherDelayTester.kt): an Aether
+/// Latency tests of the profiles that need an Aether core (design 2.12.2, v2block core/AetherDelayTester.kt): an Aether
 /// profile, a group or a chain with one among its members, a profile its subscription chains with one. Every core
 /// listens on the one Aether listen port, so such a test runs alone: through the live session when it runs the core the
 /// test needs, through a core of its own while no session runs on Aether, and not at all beside a session that runs
@@ -186,28 +186,28 @@ public sealed class AetherTestHost
 /// </summary>
 public sealed class AetherDelayTester(AetherTestHost host)
 {
-    /// <summary>Stored for "no result": the row shows nothing instead of a stale or a failed number (PattNG UNTESTED).</summary>
+    /// <summary>Stored for "no result": the row shows nothing instead of a stale or a failed number (v2block UNTESTED).</summary>
     public const int Untested = 0;
 
     /// <summary>How many requests a probe makes at most; the second goes over the connection of the first.</summary>
     public const int Attempts = 2;
 
-    /// <summary>No further attempt starts with less than this left; it could not tell anything (PattNG MIN_REQUEST_MS).</summary>
+    /// <summary>No further attempt starts with less than this left; it could not tell anything (v2block MIN_REQUEST_MS).</summary>
     public static readonly TimeSpan MinRequest = TimeSpan.FromSeconds(1);
 
-    /// <summary>How often a test looks whether its tunnel is up (PattNG POLL_INTERVAL_MS).</summary>
+    /// <summary>How often a test looks whether its tunnel is up (v2block POLL_INTERVAL_MS).</summary>
     public static readonly TimeSpan PollInterval = TimeSpan.FromMilliseconds(250);
 
-    /// <summary>Port every Cloudflare edge answers on TCP, whatever port the tunnel itself uses (PattNG EDGE_TCP_PORT).</summary>
+    /// <summary>Port every Cloudflare edge answers on TCP, whatever port the tunnel itself uses (v2block EDGE_TCP_PORT).</summary>
     public const int EdgeTcpPort = 443;
 
-    /// <summary>How long a TCP ping of an edge may take (PattNG REACH_TIMEOUT_MS).</summary>
+    /// <summary>How long a TCP ping of an edge may take (v2block REACH_TIMEOUT_MS).</summary>
     public static readonly TimeSpan ReachTimeout = TimeSpan.FromSeconds(1);
 
     private static readonly Lazy<AetherDelayTester> _default = new(() => new AetherDelayTester(AetherTestHost.Default()));
 
     /// <summary>
-    /// One test through a tunnel of its own at a time, whichever run of tests it belongs to (PattNG tunnels): every such
+    /// One test through a tunnel of its own at a time, whichever run of tests it belongs to (v2block tunnels): every such
     /// core listens on the Aether listen port, and the tests of a run that overlaps another wait their turn rather than
     /// find the exit taken. Its budget starts once its turn has come.
     /// </summary>
@@ -336,11 +336,11 @@ public sealed class AetherDelayTester(AetherTestHost host)
     }
 
     /// <summary>
-    /// Where a test goes (PattNG route): through the live session for the core it runs, on the port the test dials and
+    /// Where a test goes (v2block route): through the live session for the core it runs, on the port the test dials and
     /// out through the same exit-node; nowhere for any other core while the session runs, since every core listens on
     /// the one Aether listen port, which the session's core holds; through a tunnel of its own on that port while no
     /// session runs on Aether. While the session is still connecting, the running core is left untested rather than
-    /// failed. PattN always knows the arguments of its session's core, so no selected profile stands in for them.
+    /// failed. v2block always knows the arguments of its session's core, so no selected profile stands in for them.
     /// </summary>
     public static AetherTestRoute Route(AetherCore core, AetherLiveSession? session)
     {
@@ -374,7 +374,7 @@ public sealed class AetherDelayTester(AetherTestHost host)
     }
 
     /// <summary>
-    /// The cheap probe behind "TCP ping" (PattNG reachability): a TCP connect to port 443 of the pinned edge address
+    /// The cheap probe behind "TCP ping" (v2block reachability): a TCP connect to port 443 of the pinned edge address
     /// within a second, instead of a full tunnel. It tells whether that edge is reachable, not whether the tunnel works,
     /// and a profile left to the scanner has nothing to probe (<see cref="Untested" />).
     /// </summary>
@@ -409,7 +409,7 @@ public sealed class AetherDelayTester(AetherTestHost host)
     }
 
     /// <summary>
-    /// The budget arithmetic of a probe (PattNG requestDelay): the best of up to <see cref="Attempts" /> attempts, each
+    /// The budget arithmetic of a probe (v2block requestDelay): the best of up to <see cref="Attempts" /> attempts, each
     /// given what <paramref name="left" /> says is left of the budget, none started with less than
     /// <see cref="MinRequest" /> left; -1 when none was answered. <paramref name="attempt" /> gives the time of one
     /// attempt within the time it is given, or -1.
@@ -438,7 +438,7 @@ public sealed class AetherDelayTester(AetherTestHost host)
 
     /// <summary>
     /// Waits until the listener on <paramref name="port" /> answers, and, with <paramref name="needsWord" />, until the
-    /// core has also written its word that the listener carries traffic (PattNG awaitListening); false when the core
+    /// core has also written its word that the listener carries traffic (v2block awaitListening); false when the core
     /// ends (its <paramref name="lines" /> end) or <paramref name="left" /> says the time is up. A cancellation of
     /// <paramref name="ct" /> throws.
     /// </summary>
@@ -484,7 +484,7 @@ public sealed class AetherDelayTester(AetherTestHost host)
     }
 
     /// <summary>
-    /// The test of a configuration that needs no core of the test's own: its Xray alone, with a budget of its own (PattNG
+    /// The test of a configuration that needs no core of the test's own: its Xray alone, with a budget of its own (v2block
     /// gives the live session's route a fresh budget).
     /// </summary>
     private async Task<AetherTestResult> ThroughXrayAsync(RetResult configuration, int testPort, AetherTestProbe probe, string id, CancellationToken ct)
@@ -506,7 +506,7 @@ public sealed class AetherDelayTester(AetherTestHost host)
     }
 
     /// <summary>
-    /// The test through a tunnel of its own (PattNG throughNewTunnel), in its turn among such tests: once the run has its
+    /// The test through a tunnel of its own (v2block throughNewTunnel), in its turn among such tests: once the run has its
     /// turn at the exit, the test's Xray comes up first, whose secondary-socks inbound the core dials out through, then
     /// the core on the Aether listen port, as a core of its own that a session start cancels and that never waits behind a
     /// scan or a key run (critique 9). The core and what it started are killed once the test is over, and the Xray stopped

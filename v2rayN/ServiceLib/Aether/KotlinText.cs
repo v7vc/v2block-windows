@@ -1,7 +1,7 @@
 namespace ServiceLib.Aether;
 
 /// <summary>
-/// Kotlin's reading of text, which PattNG trims, checks and capitalizes Aether settings by, in one place for every
+/// Kotlin's reading of text, which v2block trims, checks and capitalizes Aether settings by, in one place for every
 /// Aether file. Kotlin's whitespace (Char.isWhitespace) is not .NET's: it takes the separators U+001C to U+001F, which
 /// Java counts as whitespace, and leaves U+0085 out. Text the core reads as written, such as a command line's protocol
 /// name or a hop, is trimmed as the core trims it instead, with .NET's string.Trim: Rust's whitespace is .NET's.

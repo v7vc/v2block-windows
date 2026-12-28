@@ -4,6 +4,13 @@ public static class ProcUtils
 {
     private static readonly string _tag = "ProcUtils";
 
+    public static void StartUwpLoopbackTool()
+    {
+        const string fileName = "EnableLoopback.exe";
+        var bundledPath = Utils.GetBaseDirectory(Path.Combine("bin", fileName));
+        ProcessStart(File.Exists(bundledPath) ? bundledPath : Utils.GetBinPath(fileName));
+    }
+
     public static void ProcessStart(string? fileName, string arguments = "")
     {
         _ = ProcessStart(fileName, arguments, null);
@@ -68,7 +75,7 @@ public static class ProcUtils
     }
 
     /// <summary>
-    /// PattN: the program a Windows process runs, as the process itself names it (QueryFullProcessImageName): from the
+    /// v2block: the program a Windows process runs, as the process itself names it (QueryFullProcessImageName): from the
     /// moment the process exists, and with only the right to query limited information. Process.MainModule reads the list
     /// of modules the process has loaded, which Windows cannot give for a few milliseconds after the process starts
     /// (ERROR_PARTIAL_COPY), so a process looked at right after its start was missed. Null when it is gone or cannot be read.

@@ -1,7 +1,7 @@
 namespace ServiceLib.Aether;
 
 /// <summary>
-/// The loopback ports of the Aether core (PattNG AetherCoreManager.kt): the listen port every core listens on, whatever
+/// The loopback ports of the Aether core (v2block AetherCoreManager.kt): the listen port every core listens on, whatever
 /// its profile, and every Aether outbound dials, unless a command written by hand names another; the two ports after it,
 /// which Tor and Psiphon may take; and the third, Xray's secondary-socks inbound, which the core of a session dials out
 /// through.
@@ -47,14 +47,14 @@ public static class AetherPorts
     }
 
     /// <summary>
-    /// PattN: how many ports from the mixed port on are the app's own: the mixed port and the six after it
+    /// v2block: how many ports from the mixed port on are the app's own: the mixed port and the six after it
     /// (AppManager.GetLocalPort: the second and the LAN SOCKS port, the PAC port, Xray's API, and the API of sing-box or
     /// mihomo, which is one higher under the TUN).
     /// </summary>
     public const int LocalPortCount = 7;
 
     /// <summary>
-    /// PattN: the local ports of the app for the mixed port <paramref name="localPort" />, L..L+6 (critique 10), taken
+    /// v2block: the local ports of the app for the mixed port <paramref name="localPort" />, L..L+6 (critique 10), taken
     /// whatever is switched on; the Aether listen port and the three ports after it stay clear of them.
     /// </summary>
     public static IEnumerable<int> LocalPortsOf(int localPort)
@@ -136,7 +136,7 @@ public static class AetherPorts
     /// tunnel comes along, whose own listener follows the tunnel's and so takes a real port as well, see
     /// <see cref="AetherArguments.Build" />. That port, X, comes from <paramref name="pick" /> (the system, by default:
     /// <see cref="PickLoopbackPort" />), and neither X nor Tor's X+1 is the Aether listen port
-    /// <paramref name="listenPort" /> or one of the three after it, which a session started beside the scan needs (PattN:
+    /// <paramref name="listenPort" /> or one of the three after it, which a session started beside the scan needs (v2block:
     /// as for every other port it picks, design 2.6.5); the last port picked when none other comes.
     /// </summary>
     public static int ScanPort(ProfileItem profile, int listenPort, Func<int>? pick = null)

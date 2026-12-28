@@ -1,7 +1,7 @@
 namespace ServiceLib.Aether;
 
 /// <summary>
-/// PattN: the Xray outbound of an Aether profile (PattNG core/CoreOutboundBuilder.kt): a SOCKS one to its core on the
+/// v2block: the Xray outbound of an Aether profile (v2block core/CoreOutboundBuilder.kt): a SOCKS one to its core on the
 /// loopback address, whose finalMask and dialMode belong to the exit-node the core's own traffic leaves Xray by.
 /// </summary>
 public static class AetherOutbound
@@ -10,7 +10,7 @@ public static class AetherOutbound
     public const string ForceIPv4v6 = "ForceIPv4v6";
 
     /// <summary>
-    /// The targetStrategy of <paramref name="profile" /> when it stores none (PattNG defaultTargetStrategy). A profile
+    /// The targetStrategy of <paramref name="profile" /> when it stores none (v2block defaultTargetStrategy). A profile
     /// whose traffic leaves its core through WARP gets <see cref="ForceIPv4v6" />: the core looks names up inside the
     /// tunnel with no cache, once for every UDP datagram, so Xray's DNS, with its cache, looks them up first, IPv4 before
     /// IPv6, and a name it cannot look up is not sent at all. One whose traffic leaves through Tor or Psiphon passes names
@@ -23,7 +23,7 @@ public static class AetherOutbound
     }
 
     /// <summary>
-    /// The targetStrategy the outbound of <paramref name="profile" /> carries (PattNG applyTargetStrategy): the stored
+    /// The targetStrategy the outbound of <paramref name="profile" /> carries (v2block applyTargetStrategy): the stored
     /// one, or the default when it stores none (critique 5: ProfileItem.GetTargetStrategy reads a stored AsIs as none,
     /// which would bring the default back), and none for AsIs, Xray's default.
     /// </summary>
@@ -36,7 +36,7 @@ public static class AetherOutbound
 
     /// <summary>
     /// Whether the outbound of <paramref name="profile" />, a hop after the first of a proxy chain, keeps a
-    /// targetStrategy (PattNG applyChainTargetStrategies): only one its profile stores. Such a hop carries the
+    /// targetStrategy (v2block applyChainTargetStrategies): only one its profile stores. Such a hop carries the
     /// connection of the hop before it to that hop's server, whose name a lookup by Xray would ask of the DNS that
     /// reaches out through this same chain.
     /// </summary>

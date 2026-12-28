@@ -5,7 +5,7 @@ namespace ServiceLib.Aether;
 /// <summary>The session core ended on its own: the generation of the cores it was started with and what to tell the user.</summary>
 public sealed record AetherSessionEnded(long Generation, int ExitCode, string Message);
 
-/// <summary>What the wait for the session core to carry traffic ends with (PattNG AetherCoreManager.WarmUpOutcome).</summary>
+/// <summary>What the wait for the session core to carry traffic ends with (v2block AetherCoreManager.WarmUpOutcome).</summary>
 public enum AetherWarmUpOutcome
 {
     /// <summary>The listener answers; the profile can carry traffic.</summary>
@@ -44,7 +44,7 @@ public enum AetherRunOutcome
     NotStarted,
 
     /// <summary>
-    /// Every core was stopped (<see cref="AetherCoreManager.StopAllAsync" />, when PattN exits), or held while the core's
+    /// Every core was stopped (<see cref="AetherCoreManager.StopAllAsync" />, when v2block exits), or held while the core's
     /// files are replaced (<see cref="AetherCoreManager.HoldAsync" />): before this one started, while it waited for its
     /// turn, or while it ran. The value is what the block gave before, if anything.
     /// </summary>
@@ -53,7 +53,7 @@ public enum AetherRunOutcome
 
 public sealed record AetherRunResult<T>(AetherRunOutcome Outcome, T? Value = default);
 
-/// <summary>Whether the Psiphon data could be cleared (PattNG clearPsiphonData).</summary>
+/// <summary>Whether the Psiphon data could be cleared (v2block clearPsiphonData).</summary>
 public enum AetherPsiphonClear
 {
     Cleared,
@@ -64,7 +64,7 @@ public enum AetherPsiphonClear
 }
 
 /// <summary>
-/// A core of its own: one that serves no session (PattNG withProcess). It dials out through the exit Xray opened for
+/// A core of its own: one that serves no session (v2block withProcess). It dials out through the exit Xray opened for
 /// <see cref="Exit" /> (a scan, a key run); a latency test's core brings its own Xray, <see cref="OwnXray" />, which its
 /// arguments name with --upstream already, and has no <see cref="Exit" />.
 /// </summary>
@@ -83,7 +83,7 @@ public sealed record AetherStandaloneRun(IReadOnlyList<string> Arguments, Aether
 
     /// <summary>
     /// Starts the Xray a latency test brings, which its core dials out through, once the run's turn has come and before
-    /// the core starts, as an exit opens (PattNG withProcess with a configuration); null when it does not come up.
+    /// the core starts, as an exit opens (v2block withProcess with a configuration); null when it does not come up.
     /// Disposing what it gives stops it, once the core has ended, before the run is over: a stop of every core or a hold
     /// waits for it as it waits for an exit. Its token is the run's.
     /// </summary>
@@ -97,7 +97,7 @@ public interface IAetherExit : IAsyncDisposable
     int Port { get; }
 }
 
-/// <summary>What <see cref="AetherCoreManager" /> works with: PattN's own in <see cref="Default" />, fakes in tests.</summary>
+/// <summary>What <see cref="AetherCoreManager" /> works with: v2block's own in <see cref="Default" />, fakes in tests.</summary>
 public sealed class AetherCoreHost
 {
     public required AetherFolders Folders { get; init; }
@@ -115,7 +115,7 @@ public sealed class AetherCoreHost
     public Func<AetherExit, AetherRole, CancellationToken, Task<IAetherExit?>> OpenExit { get; init; } =
         (_, _, _) => Task.FromResult<IAetherExit?>(null);
 
-    /// <summary>Has a started core end with PattN (the Windows job object of CoreManager).</summary>
+    /// <summary>Has a started core end with v2block (the Windows job object of CoreManager).</summary>
     public Action<IAetherCoreProcess>? Adopt { get; init; }
 
     /// <summary>Keeps Psiphon's report of the countries it can leave from (critique 33).</summary>
@@ -124,16 +124,16 @@ public sealed class AetherCoreHost
     /// <summary>Whether cores leave pid files for a later start to find them by (Linux and macOS, design 2.6.6).</summary>
     public bool UsesPidFiles { get; init; }
 
-    /// <summary>How long a kill waits for a core and what it started to be gone (PattNG EXIT_WAIT_MS).</summary>
+    /// <summary>How long a kill waits for a core and what it started to be gone (v2block EXIT_WAIT_MS).</summary>
     public TimeSpan ExitWait { get; init; } = TimeSpan.FromSeconds(2);
 
-    /// <summary>How long a session start waits for the core of a test, a scan or a key run to be gone (PattNG PROBE_EXIT_WAIT_MS).</summary>
+    /// <summary>How long a session start waits for the core of a test, a scan or a key run to be gone (v2block PROBE_EXIT_WAIT_MS).</summary>
     public TimeSpan ProbeExitWait { get; init; } = TimeSpan.FromSeconds(3);
 
     /// <summary>How long a test of the running configuration waits for its Aether core to carry traffic (<see cref="AetherCoreManager.TestBudget" />).</summary>
     public TimeSpan TestWait { get; init; } = AetherCoreManager.TestBudget;
 
-    /// <summary>What PattN's own cores run with.</summary>
+    /// <summary>What v2block's own cores run with.</summary>
     public static AetherCoreHost Default()
     {
         return new AetherCoreHost
@@ -171,7 +171,7 @@ public sealed class AetherCoreHost
 }
 
 /// <summary>
-/// The live session core: what it was started with, and what its output has said so far (PattNG AetherCoreManager.Session).
+/// The live session core: what it was started with, and what its output has said so far (v2block AetherCoreManager.Session).
 /// </summary>
 public sealed class AetherSession
 {
@@ -228,7 +228,7 @@ public sealed class AetherSession
     public string? LastError => _lastError;
 
     /// <summary>
-    /// The core's words that Tor or Psiphon inside the tunnel had ended, for which PattN ended it (see
+    /// The core's words that Tor or Psiphon inside the tunnel had ended, for which v2block ended it (see
     /// <see cref="AetherLogLine.ChainEndWords" />); null otherwise.
     /// </summary>
     public string? ChainEnd
@@ -270,12 +270,12 @@ public sealed class AetherSession
         }
     }
 
-    /// <summary>Set when PattN stops the session; an exit then is no exit on its own.</summary>
+    /// <summary>Set when v2block stops the session; an exit then is no exit on its own.</summary>
     internal bool StopRequested { get; set; }
 
     /// <summary>
     /// Whether a scan of <paramref name="protocol" /> would disturb this session: it opens a second tunnel on the key of
-    /// that protocol (PattNG AetherSession.disturbedByScanOf).
+    /// that protocol (v2block AetherSession.disturbedByScanOf).
     /// </summary>
     public bool DisturbedByScanOf(AetherProtocol protocol)
     {
@@ -283,7 +283,7 @@ public sealed class AetherSession
     }
 
     /// <summary>
-    /// Whether this session uses a key that new keys of <paramref name="kind" /> would replace (PattNG
+    /// Whether this session uses a key that new keys of <paramref name="kind" /> would replace (v2block
     /// AetherSession.usesKeysOf); the keys of the other protocols can change under it.
     /// </summary>
     public bool UsesKeysOf(AetherKeyKind kind)
@@ -329,7 +329,7 @@ public sealed class AetherSession
 }
 
 /// <summary>
-/// Owns the Aether cores PattN runs (design 2.6.3, PattNG core/AetherCoreManager.kt): one live session at a time, which
+/// Owns the Aether cores v2block runs (design 2.6.3, v2block core/AetherCoreManager.kt): one live session at a time, which
 /// CoreManager starts after Xray and stops before it, and reports through <see cref="SessionEnded" /> when it exits on its
 /// own; cores of their own for tests, scans and key runs, which take turns at the exit; the readiness of a listener; and
 /// the relay of every core's output to the message view. Nothing here watches a running core: its exit is the process's
@@ -337,16 +337,16 @@ public sealed class AetherSession
 /// </summary>
 public sealed class AetherCoreManager
 {
-    /// <summary>How long a readiness probe waits to connect, and then for the answer (PattNG PROBE_TIMEOUT_MS).</summary>
+    /// <summary>How long a readiness probe waits to connect, and then for the answer (v2block PROBE_TIMEOUT_MS).</summary>
     public static readonly TimeSpan ProbeTimeout = TimeSpan.FromSeconds(1);
 
-    /// <summary>How often the readiness of a starting core is looked at (PattNG READY_POLL_MS).</summary>
+    /// <summary>How often the readiness of a starting core is looked at (v2block READY_POLL_MS).</summary>
     public static readonly TimeSpan ReadyPoll = TimeSpan.FromMilliseconds(500);
 
-    /// <summary>One round of the wait for a session to carry traffic; it goes on round after round while the session lives (PattNG AETHER_WARM_UP_MS).</summary>
+    /// <summary>One round of the wait for a session to carry traffic; it goes on round after round while the session lives (v2block AETHER_WARM_UP_MS).</summary>
     public static readonly TimeSpan WarmUpRound = TimeSpan.FromSeconds(30);
 
-    /// <summary>The budget of a latency test, the start of its tunnel included: the same as other profiles' (PattNG TEST_BUDGET_MS).</summary>
+    /// <summary>The budget of a latency test, the start of its tunnel included: the same as other profiles' (v2block TEST_BUDGET_MS).</summary>
     public static readonly TimeSpan TestBudget = TimeSpan.FromSeconds(12);
 
     /// <summary>A core that ends within this time without a word did not really start (design 2.4.4).</summary>
@@ -366,7 +366,7 @@ public sealed class AetherCoreManager
     /// </summary>
     private readonly SemaphoreSlim _lifecycle = new(1, 1);
 
-    /// <summary>One core of its own at a time (PattNG exitTurns): scans and key runs wait their turn, tests do not (critique 9).</summary>
+    /// <summary>One core of its own at a time (v2block exitTurns): scans and key runs wait their turn, tests do not (critique 9).</summary>
     private readonly SemaphoreSlim _exitTurns = new(1, 1);
 
     private AetherSession? _session;
@@ -376,7 +376,7 @@ public sealed class AetherCoreManager
     /// <summary>
     /// Set from <see cref="CancelProbesAsync" /> until the session that load starts is there or the load is over
     /// (<see cref="EndSessionStart" />): a latency test's core started meanwhile would take the listen port the session is
-    /// about to need (PattNG cancels the test service as a whole and checks again before the spawn). Under <see cref="_gate" />.
+    /// about to need (v2block cancels the test service as a whole and checks again before the spawn). Under <see cref="_gate" />.
     /// </summary>
     private bool _sessionStarting;
 
@@ -397,7 +397,7 @@ public sealed class AetherCoreManager
 
     public static AetherCoreManager Instance => _instance.Value;
 
-    /// <summary>The loopback port every Aether core listens on unless its command names another (PattNG socksPort).</summary>
+    /// <summary>The loopback port every Aether core listens on unless its command names another (v2block socksPort).</summary>
     public int ListenPort => _host.ListenPort();
 
     /// <summary>The port of Xray's secondary-socks inbound a session's core dials out through: three above <see cref="ListenPort" />.</summary>
@@ -449,14 +449,14 @@ public sealed class AetherCoreManager
     public Func<string, Task>? Relay { get; set; }
 
     /// <summary>
-    /// Raised when the session core exits on its own, never when PattN stops it. Xray, the Aether core and the system
-    /// proxy's way out run together or not at all (PattNG ReloadOutcome), so CoreManager stops Xray then.
+    /// Raised when the session core exits on its own, never when v2block stops it. Xray, the Aether core and the system
+    /// proxy's way out run together or not at all (v2block ReloadOutcome), so CoreManager stops Xray then.
     /// </summary>
     public event Func<AetherSessionEnded, Task>? SessionEnded;
 
     /// <summary>
     /// Raised, on the thread that made the change, whenever <see cref="Session" /> becomes another one or none: a session
-    /// starts, is stopped, or exits on its own (design 3.2.5). The Aether editor follows it, as PattNG's re-reads the
+    /// starts, is stopped, or exits on its own (design 3.2.5). The Aether editor follows it, as v2block's re-reads the
     /// session when it comes back to the screen, since a session can start or stop while the editor is open; nothing
     /// polls for it.
     /// </summary>
@@ -561,7 +561,7 @@ public sealed class AetherCoreManager
     /// Ends the core <paramref name="process" /> of <paramref name="session" /> once Tor or Psiphon inside the tunnel ended
     /// (<see cref="AetherSession.ChainEnd" />): an aether-core before 2.3.4 goes on without the listener Xray dials then,
     /// and a later one ends on its own as well. Its exit then ends the session as an exit on its own does, Xray with it
-    /// (<see cref="WatchAsync" />; PattNG AetherCoreManager.watch). A session PattN stopped, or one a new start replaced,
+    /// (<see cref="WatchAsync" />; v2block AetherCoreManager.watch). A session v2block stopped, or one a new start replaced,
     /// has had its core ended already.
     /// </summary>
     private void EndForChain(AetherSession session, IAetherCoreProcess process)
@@ -601,7 +601,7 @@ public sealed class AetherCoreManager
 
     /// <summary>
     /// Waits for <paramref name="session" /> to carry traffic in rounds of <see cref="WarmUpRound" />, round after round
-    /// while it lives: a scan may take minutes (PattNG announceAetherWarmUp). Bounded by the session itself, which ends
+    /// while it lives: a scan may take minutes (v2block announceAetherWarmUp). Bounded by the session itself, which ends
     /// on its own, or is stopped or replaced.
     /// </summary>
     public async Task<AetherWarmUpOutcome> AwaitWarmUpAsync(AetherSession session, CancellationToken ct = default)
@@ -615,9 +615,9 @@ public sealed class AetherCoreManager
     }
 
     /// <summary>
-    /// Why the running configuration cannot be tested now (critique 20, PattNG measureV2rayDelay): its Aether core still
+    /// Why the running configuration cannot be tested now (critique 20, v2block measureV2rayDelay): its Aether core still
     /// connecting after a test's budget of waiting, or gone meanwhile; null when it carries traffic or no session runs.
-    /// As PattNG's awaitListening, the wait follows whichever session is the live one: a reload that replaces the session
+    /// As v2block's awaitListening, the wait follows whichever session is the live one: a reload that replaces the session
     /// meanwhile leaves its new core connecting, not stopped, and so does the moment between the two sessions of a load.
     /// </summary>
     public async Task<string?> AwaitTestableAsync(CancellationToken ct = default)
@@ -653,7 +653,7 @@ public sealed class AetherCoreManager
     #region cores of their own
 
     /// <summary>
-    /// Runs a core of its own (PattNG withProcess): it takes its turn at the exit, a latency test only when the exit is
+    /// Runs a core of its own (v2block withProcess): it takes its turn at the exit, a latency test only when the exit is
     /// free (critique 9), the exit Xray of <see cref="AetherStandaloneRun.Exit" />, or the test's own
     /// (<see cref="AetherStandaloneRun.OwnXray" />), opens before the core starts and closes once it has ended, and
     /// <paramref name="block" /> reads the core's lines while it runs. The core and what it started are killed once
@@ -718,7 +718,7 @@ public sealed class AetherCoreManager
             else if (run.Role == AetherRole.Test && (_sessionStarting || _session != null))
             {
                 // A session is about to take the listen port this test's core would hold, or holds it already: one that
-                // started after the test chose a tunnel of its own. The row is left untested; PattNG cancels the tests
+                // started after the test chose a tunnel of its own. The row is left untested; v2block cancels the tests
                 // of every start.
                 refused = AetherRunOutcome.Busy;
             }
@@ -798,7 +798,7 @@ public sealed class AetherCoreManager
 
     /// <summary>
     /// Runs a core of its own (<see cref="RunStandaloneAsync{T}" />) until a line of its output gives what
-    /// <paramref name="match" /> looks for (PattNG runUntil): a scan until it names its endpoint, a key run until it says
+    /// <paramref name="match" /> looks for (v2block runUntil): a scan until it names its endpoint, a key run until it says
     /// its keys are saved. The value is null when the core ends first, or when <paramref name="timeout" />, counted from
     /// the core's start, passes first; a core that ended at once gives <see cref="AetherRunOutcome.NotStarted" />, and a
     /// stop of every core <see cref="AetherRunOutcome.Stopped" />. Only a cancellation of <paramref name="ct" /> throws
@@ -848,7 +848,7 @@ public sealed class AetherCoreManager
     /// <summary>
     /// For a load whose configuration needs an Aether core: cancels the core of a latency test, which holds the Aether
     /// listen port the session needs, and waits up to <paramref name="wait" /> (3 s by default) for whatever core of its
-    /// own runs to be gone (PattNG afterProbes): a scan or a key run is not cancelled, and the session starts beside it
+    /// own runs to be gone (v2block afterProbes): a scan or a key run is not cancelled, and the session starts beside it
     /// after the wait. Until the session is there, or the load calls <see cref="EndSessionStart" />, a latency test finds
     /// its run busy rather than start a core on that port.
     /// </summary>
@@ -884,7 +884,7 @@ public sealed class AetherCoreManager
     }
 
     /// <summary>
-    /// Ends every Aether core PattN runs, the session's and a core of its own, and waits for them: when PattN exits. A
+    /// Ends every Aether core v2block runs, the session's and a core of its own, and waits for them: when v2block exits. A
     /// scan or a key run waiting for its turn at the exit gives up, rather than start once the others are gone; it and the
     /// one that ran end with <see cref="AetherRunOutcome.Stopped" />.
     /// </summary>
@@ -895,7 +895,7 @@ public sealed class AetherCoreManager
     }
 
     /// <summary>
-    /// Ends every Aether core PattN runs, as <see cref="StopAllAsync" /> does, and keeps any from starting until the hold
+    /// Ends every Aether core v2block runs, as <see cref="StopAllAsync" /> does, and keeps any from starting until the hold
     /// it returns is disposed: while the core's files are replaced (a running program's file is locked on Windows). A
     /// session start meanwhile waits for the hold to end; a test, a scan or a key run does not start
     /// (<see cref="AetherRunOutcome.Stopped" />). The run that is ended closes its exit Xray, or a test's own Xray, before
@@ -931,7 +931,7 @@ public sealed class AetherCoreManager
     }
 
     /// <summary>
-    /// Forgets what the Psiphon client has learned (PattNG clearPsiphonData): its datastores and the countries it reported.
+    /// Forgets what the Psiphon client has learned (v2block clearPsiphonData): its datastores and the countries it reported.
     /// Refused while a core runs, which holds a datastore under a lock.
     /// </summary>
     public AetherPsiphonClear ClearPsiphonData()
@@ -954,7 +954,7 @@ public sealed class AetherCoreManager
 
     /// <summary>
     /// Waits until <paramref name="listening" /> holds, looking every <paramref name="poll" /> while
-    /// <paramref name="running" /> holds, for at most <paramref name="timeout" /> (PattNG awaitReady); false when the core
+    /// <paramref name="running" /> holds, for at most <paramref name="timeout" /> (v2block awaitReady); false when the core
     /// stops or the time is up. A cancellation of <paramref name="ct" /> throws.
     /// </summary>
     public static async Task<bool> AwaitReadyAsync(
@@ -985,7 +985,7 @@ public sealed class AetherCoreManager
     }
 
     /// <summary>
-    /// True when a SOCKS server answers on the loopback <paramref name="port" /> (PattNG answersSocks): the connection is
+    /// True when a SOCKS server answers on the loopback <paramref name="port" /> (v2block answersSocks): the connection is
     /// taken and the greeting gets its reply. A listener bound before anything serves it, as Tor's is bound before Tor has
     /// bootstrapped, takes the connection into its backlog and says nothing, so it does not count until it does; one that
     /// closes every connection, as Psiphon's does until it has a tunnel, does not count either. The whole reply to the
@@ -1003,7 +1003,7 @@ public sealed class AetherCoreManager
     }
 
     /// <summary>
-    /// What the warm-up wait reports (PattNG warmUpOutcome): a listener, a core that died before its listener came up while
+    /// What the warm-up wait reports (v2block warmUpOutcome): a listener, a core that died before its listener came up while
     /// the service still runs (which its exit reports as well), or nothing once the wait or the service is over.
     /// </summary>
     public static AetherWarmUpOutcome WarmUpOutcome(bool listening, bool active, bool serviceRunning)
@@ -1017,7 +1017,7 @@ public sealed class AetherCoreManager
 
     /// <summary>
     /// What to tell the user of a session core that ended on its own, or was ended as Tor or Psiphon inside the tunnel had
-    /// ended (<paramref name="chainEnd" />, the core's words), in the words it ended with (PattNG stoppedMessage): for want
+    /// ended (<paramref name="chainEnd" />, the core's words), in the words it ended with (v2block stoppedMessage): for want
     /// of an ECH key, with the error it stopped on (critique 30), or plainly.
     /// </summary>
     public static string StoppedMessage(bool noEchKey, string? lastError = null, string? chainEnd = null)
@@ -1045,7 +1045,7 @@ public sealed class AetherCoreManager
     /// <summary>
     /// <paramref name="run" /> with the port of the exit <paramref name="open" /> opens, taking its turn by
     /// <paramref name="turns" />; nothing runs when it does not open, and <paramref name="close" /> closes it once
-    /// <paramref name="run" /> is over, however it ends (PattNG throughExit). An exit that opens after a cancellation landed
+    /// <paramref name="run" /> is over, however it ends (v2block throughExit). An exit that opens after a cancellation landed
     /// is closed all the same, with nothing run through it.
     /// </summary>
     public static async Task<T?> ThroughExitAsync<T>(
@@ -1068,7 +1068,7 @@ public sealed class AetherCoreManager
 
     /// <summary>
     /// Where the Psiphon client of the session keeps its datastore: guiConfigs/psiphon, beside the working folder rather
-    /// than inside it (PattNG psiphonStateDir). A datastore the core put inside the working folder moves out once.
+    /// than inside it (v2block psiphonStateDir). A datastore the core put inside the working folder moves out once.
     /// </summary>
     public static string PsiphonStateDir(string configDir, string workDir)
     {
@@ -1088,7 +1088,7 @@ public sealed class AetherCoreManager
         return dir;
     }
 
-    /// <summary>Where the Psiphon client of a test, a scan or a key run keeps its datastore (PattNG psiphonProbeDir).</summary>
+    /// <summary>Where the Psiphon client of a test, a scan or a key run keeps its datastore (v2block psiphonProbeDir).</summary>
     public static string PsiphonProbeDir(string configDir)
     {
         return Path.Combine(configDir, AetherPaths.PsiphonProbeDirName);
@@ -1096,7 +1096,7 @@ public sealed class AetherCoreManager
 
     /// <summary>
     /// Removes what the Psiphon client has learned: the session's datastore, one still inside the working folder, and the
-    /// one the probes keep (PattNG clearPsiphonState). For when no core runs. True when all are gone.
+    /// one the probes keep (v2block clearPsiphonState). For when no core runs. True when all are gone.
     /// </summary>
     public static bool ClearPsiphonState(string configDir, string workDir)
     {
@@ -1250,7 +1250,7 @@ public sealed class AetherCoreManager
     }
 
     /// <summary>
-    /// Kills the cores an earlier PattN left behind, whatever they ran for (PattNG reapStale): a test's core holds the
+    /// Kills the cores an earlier v2block left behind, whatever they ran for (v2block reapStale): a test's core holds the
     /// listen port a session needs as a session's core does, and either may be the one that survived. A core this
     /// manager runs now, the session's or one of its own, keeps running and keeps its file. A load calls it as well, before
     /// it checks the ports (AetherCoreLoad.BeforeXrayAsync).
@@ -1371,7 +1371,7 @@ public sealed class AetherCoreManager
     {
         var exitCode = await ExitCodeOf(process).ConfigureAwait(false);
         // The end of a core that exited on its own takes its turn with starts and stops: a start that follows comes up only
-        // once what the old core started is gone too, with its listener and Psiphon's datastore lock (PattNG queues it
+        // once what the old core started is gone too, with its listener and Psiphon's datastore lock (v2block queues it
         // behind the old core's end on the core's executor).
         string? message = null;
         await _lifecycle.WaitAsync().ConfigureAwait(false);

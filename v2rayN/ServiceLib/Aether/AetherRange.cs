@@ -2,7 +2,7 @@ namespace ServiceLib.Aether;
 
 /// <summary>
 /// A number or a range of numbers the core takes, n or a-b, such as the fragment size and delay
-/// (PattNG dto/AetherRange.kt).
+/// (v2block dto/AetherRange.kt).
 /// </summary>
 public sealed record AetherRange(int Min, int Max)
 {

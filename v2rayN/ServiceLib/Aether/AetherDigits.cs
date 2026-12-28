@@ -3,7 +3,7 @@ using System.Globalization;
 namespace ServiceLib.Aether;
 
 /// <summary>
-/// Kotlin's way of reading digits, which PattNG relies on: a digit of any script reads as its ASCII digit, so that
+/// Kotlin's way of reading digits, which v2block relies on: a digit of any script reads as its ASCII digit, so that
 /// "۱۶۲.۱۵۹.۱۹۲.۱" typed on a Persian keyboard is 162.159.192.1. C#'s int.TryParse takes ASCII digits alone.
 /// </summary>
 public static class AetherDigits

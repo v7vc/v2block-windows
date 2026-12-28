@@ -1,6 +1,6 @@
 namespace ServiceLib.Aether;
 
-/// <summary>The level a line of the core's output is shown at (PattNG's Android log priorities).</summary>
+/// <summary>The level a line of the core's output is shown at (v2block's Android log priorities).</summary>
 public enum AetherLogPriority
 {
     Debug,
@@ -10,7 +10,7 @@ public enum AetherLogPriority
 }
 
 /// <summary>
-/// Reading the lines the core writes (PattNG AetherCoreManager.kt): its log lines start with a header,
+/// Reading the lines the core writes (v2block AetherCoreManager.kt): its log lines start with a header,
 /// [2026-09-11T10:00:00.000Z INFO  aether::prober], and an error it stops on is written as Error: Variant("...").
 /// </summary>
 public static partial class AetherLogLine
@@ -81,7 +81,7 @@ public static partial class AetherLogLine
     /// <summary>
     /// The core's words, as "tor: ..." or "psiphon: ...", when <paramref name="line" /> says that Tor or Psiphon inside
     /// the tunnel, whose listener a session started with <paramref name="arguments" /> is dialled on, has ended or could
-    /// not start; null for any other line, and for a session dialled on the core's own listener (PattNG chainEndWords).
+    /// not start; null for any other line, and for a session dialled on the core's own listener (v2block chainEndWords).
     /// The core logs it as "[-] tor: {e}" or "[-] psiphon: {e}" at the error level under the target "aether" (aether
     /// lib.rs). An aether-core before 2.3.4 goes on without that listener then, where another program may listen and get
     /// what Xray sends there; a later one ends as well. The notices of the Psiphon client that the core passes on, under

@@ -1,7 +1,7 @@
 namespace ServiceLib.Aether;
 
 /// <summary>
-/// PattN (design 2.12.1, critique 25): which profiles of one run of tests need an Aether core, and so leave the batch, in
+/// v2block (design 2.12.1, critique 25): which profiles of one run of tests need an Aether core, and so leave the batch, in
 /// which one Xray serves many profiles, for <see cref="AetherDelayTester" />, which tests them one at a time: an Aether
 /// profile, a policy group or a proxy chain with one among its members, at whatever depth, and a profile whose
 /// subscription chains it with one, as its previous or its next profile (CoreConfigContextBuilder wraps every profile of
@@ -23,7 +23,7 @@ public sealed class AetherTestCandidates(
     private readonly Dictionary<string, SubscriptionChain> _subscriptions = new(StringComparer.Ordinal);
     private readonly Dictionary<string, Neighbour> _names = new(StringComparer.Ordinal);
 
-    /// <summary>The candidates of PattN's own database.</summary>
+    /// <summary>The candidates of v2block's own database.</summary>
     public static AetherTestCandidates FromDatabase()
     {
         return new AetherTestCandidates(
@@ -37,7 +37,7 @@ public sealed class AetherTestCandidates(
     /// <summary>
     /// Takes the items that need an Aether core out of <paramref name="items" />, and returns them in their order: those of
     /// <see cref="NeedsAetherAsync" /> that Xray runs, or, for a TCP ping, which opens no tunnel, the Aether profiles
-    /// alone, whose edge it probes (a group or a chain keeps PattN's TCP ping). A profile another core runs, which runs no
+    /// alone, whose edge it probes (a group or a chain keeps v2block's TCP ping). A profile another core runs, which runs no
     /// Aether profile, leaves only when the checks a session start makes refuse it: a chain with an Aether hop is built
     /// whole or not at all (critique 4), and the test of a single profile of that core, which skips the checks, would
     /// measure it the shorter way, without the hop; the tester refuses it (-1) as its session is refused. A group of that
@@ -46,7 +46,7 @@ public sealed class AetherTestCandidates(
     /// A profile whose subscription names a previous or a next profile that no profile has, or several have, leaves as
     /// well (N1): whether that one holds Aether cannot be told, and the chain is refused for it whatever it holds, where
     /// the batch, which skips the checks, would measure the profile without that hop; the tester refuses it (-1) as its
-    /// session is refused, as PattNG fails the test of such a profile.
+    /// session is refused, as v2block fails the test of such a profile.
     /// </para>
     /// </summary>
     public async Task<List<ServerTestItem>> TakeAsync(ESpeedActionType actionType, List<ServerTestItem> items)

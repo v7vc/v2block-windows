@@ -10,7 +10,7 @@ public sealed record AetherIdentityStatus(AetherProtocol Protocol, AetherIdentit
 public sealed record AetherKey(string File, AetherIdentity? Identity);
 
 /// <summary>
-/// The WARP key files and their renewal (PattNG core/AetherIdentityManager.kt). The keys in use live in
+/// The WARP key files and their renewal (v2block core/AetherIdentityManager.kt). The keys in use live in
 /// <see cref="AetherPaths.WorkDir" />; a renewal gathers new keys in <see cref="AetherPaths.RenewalDir" /> and puts them in
 /// place only once every one of them is there.
 /// </summary>
@@ -31,7 +31,7 @@ public static partial class AetherIdentityManager
     /// <summary>The source label of a key run's output.</summary>
     public const string Source = "aether-key";
 
-    // PattNG's \s and \S are Java's: ASCII white space alone, which .NET's are not.
+    // v2block's \s and \S are Java's: ASCII white space alone, which .NET's are not.
     private const string Space = @"[ \t\n\x0B\f\r]";
     private const string NonSpace = @"[^ \t\n\x0B\f\r]";
 
@@ -61,9 +61,9 @@ public static partial class AetherIdentityManager
     /// <summary>
     /// Registers new keys of <paramref name="kind" /> through <paramref name="register" />, which runs the core to write
     /// them into the folder it is given, and puts them in place of the keys in use once all of them are there. Until
-    /// then the keys in use stay where they are, untouched, so a failure, a cancellation or PattN being killed leaves
+    /// then the keys in use stay where they are, untouched, so a failure, a cancellation or v2block being killed leaves
     /// them in use; the keys of another kind are never touched. Returns the new keys, or null when the keys in use stay.
-    /// <paramref name="register" /> is PattNG's register: one core run on the arguments with their info lines
+    /// <paramref name="register" /> is v2block's register: one core run on the arguments with their info lines
     /// (<see cref="AetherArguments.WithInfoLines" />), under <see cref="Source" />, the keys written into the folder it is
     /// given, true once a line <see cref="IsRegistered" /> within <see cref="RegisterTimeout" />.
     /// </summary>
@@ -100,11 +100,11 @@ public static partial class AetherIdentityManager
 
     /// <summary>
     /// Registers new keys of <paramref name="kind" /> by running the core on <paramref name="arguments" />, which register
-    /// them (see <see cref="AetherKeys" />), and puts them in place of the keys in use once all of them are there (PattNG
+    /// them (see <see cref="AetherKeys" />), and puts them in place of the keys in use once all of them are there (v2block
     /// renew(context, kind, arguments, exit, onOutput)). Until then the keys in use stay where they are, untouched; the
     /// keys of another kind are never touched. The core dials out through the exit-node <paramref name="exit" />, and its
     /// lines go to <paramref name="onOutput" /> as they come. Returns the new keys, or null when the keys in use stay, as
-    /// they do when a stop of every core ends the run first (an update of aether-core, or PattN exits); only a
+    /// they do when a stop of every core ends the run first (an update of aether-core, or v2block exits); only a
     /// cancellation of <paramref name="ct" /> throws <see cref="OperationCanceledException" />.
     /// </summary>
     public static Task<List<AetherKey>?> RenewAsync(
@@ -118,7 +118,7 @@ public static partial class AetherIdentityManager
     }
 
     /// <summary>
-    /// PattNG register: the run of the core on <paramref name="arguments" />, among the cores of <paramref name="cores" />,
+    /// v2block register: the run of the core on <paramref name="arguments" />, among the cores of <paramref name="cores" />,
     /// that registers the keys they ask for into the folder it is given, through a carrier if they name one, and ends
     /// without scanning or opening a tunnel. It takes its turn at the exit with scans and other key runs, at a level that
     /// writes the core's info lines (<see cref="AetherArguments.WithInfoLines" />), and is over at the core's word that the
@@ -169,11 +169,15 @@ public static partial class AetherIdentityManager
 
     /// <summary>
     /// Does what <see cref="Settle(string, string)" /> does on the identity folder and the renewal folder in
-    /// <paramref name="configDir" />; the keys in use stay as they are.
+    /// <paramref name="configDir" />; the keys in use stay as they are. Run as administrator on Windows, it first gives
+    /// the user back the keys of both an older core shut them out of (<see cref="AetherKeyAccess" />).
     /// </summary>
     public static bool SettleIn(string configDir)
     {
-        return Settle(Path.Combine(configDir, AetherPaths.WorkDirName), Path.Combine(configDir, AetherPaths.RenewalDirName));
+        var workDir = Path.Combine(configDir, AetherPaths.WorkDirName);
+        var renewalDir = Path.Combine(configDir, AetherPaths.RenewalDirName);
+        AetherKeyAccess.GiveBack(workDir, renewalDir);
+        return Settle(workDir, renewalDir);
     }
 
     public static AetherIdentityStatus Status(string workDir, AetherProtocol protocol)
@@ -331,7 +335,7 @@ public static partial class AetherIdentityManager
 
     /// <summary>
     /// Whether a tunnel of <paramref name="protocol" /> uses a key that new keys of <paramref name="kind" /> would replace
-    /// (PattNG AetherSession.usesKeysOf); the keys of the other protocols can change under it.
+    /// (v2block AetherSession.usesKeysOf); the keys of the other protocols can change under it.
     /// </summary>
     public static bool UsesKeysOf(AetherProtocol protocol, AetherKeyKind kind)
     {

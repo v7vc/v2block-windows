@@ -1,11 +1,11 @@
 namespace ServiceLib.Common;
 
-// PattN: fork-only file.
+// v2block: fork-only file.
 
 /// <summary>
-/// PattN: the choices a fixed dropdown of the server editor offers (alpn, curvePreferences) for a profile whose value is
+/// v2block: the choices a fixed dropdown of the server editor offers (alpn, curvePreferences) for a profile whose value is
 /// none of them, as a share link can carry any: that value after them, so that the box shows what the profile holds, and
-/// saving keeps it, rather than looking empty; picking a choice replaces it. PattNG's dropdown fields show any value.
+/// saving keeps it, rather than looking empty; picking a choice replaces it. v2block's dropdown fields show any value.
 /// </summary>
 public static class DropdownChoices
 {

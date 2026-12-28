@@ -18,7 +18,7 @@ public enum ECoreType
     mieru = 30,
     v2rayN = 99,
 
-    // PattN: fork-only core, the Aether WARP client (patterniha/Aether). Its value stays clear of the values upstream
+    // v2block: fork-only core, the Aether WARP client (patterniha/Aether). Its value stays clear of the values upstream
     // v2rayN assigns, so that a core added upstream later cannot collide with it on merge (as EConfigType.Aether).
     aether = 500,
 }

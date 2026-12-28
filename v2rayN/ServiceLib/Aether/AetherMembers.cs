@@ -1,7 +1,7 @@
 namespace ServiceLib.Aether;
 
 /// <summary>
-/// PattN: the rules for Aether profiles among the members of a proxy chain or a policy group (PattNG
+/// v2block: the rules for Aether profiles among the members of a proxy chain or a policy group (v2block
 /// ui/server/ProxyChainMembers.kt and core/CoreConfigContextBuilder.kt withOneAetherProfile). One core runs at a time, and
 /// it serves one profile.
 /// </summary>
@@ -37,7 +37,7 @@ public static class AetherMembers
     }
 
     /// <summary>
-    /// The members a group editor saves, as <see cref="SaveProblem" /> counts them (PattNG proxyChainProblem counts the
+    /// The members a group editor saves, as <see cref="SaveProblem" /> counts them (v2block proxyChainProblem counts the
     /// hops of every name listed): <paramref name="picked" />, those picked by hand as the editor lists them, one picked
     /// twice counted twice, then those the subscription filter of <paramref name="protocolExtra" /> finds. The stored
     /// members, read back, would count a profile picked twice once.
@@ -87,7 +87,7 @@ public static class AetherMembers
     }
 
     /// <summary>
-    /// The members of a policy group that stay, and those left out (PattNG withOneAetherProfile). A filter fills a group
+    /// The members of a policy group that stay, and those left out (v2block withOneAetherProfile). A filter fills a group
     /// rather than named members, so it can catch several Aether profiles while one core serves one of them: the members
     /// <paramref name="isFilterBuilt" /> says the filter found keep the first Aether profile, together with any whose
     /// core is the same (<see cref="AetherCore.Of" /> on <paramref name="listenPort" />, arguments and exit-node), and the

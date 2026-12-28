@@ -23,7 +23,7 @@ public interface IAetherUplinkReader
 }
 
 /// <summary>
-/// The uplink: the interface the system sends to the internet by when no TUN of PattN were there (D2). Under a TUN, the
+/// The uplink: the interface the system sends to the internet by when no TUN of v2block were there (D2). Under a TUN, the
 /// short-lived Xray processes of Aether (the exit of a scan or a key run, the Xray of a latency test) bind their outbounds
 /// to it, as the session's Xray binds its own (its TUN's autoOutboundsInterface): an unbound socket of theirs enters the
 /// session's TUN, where a query of port 53 from Xray's program meets the TUN's DNS rule, which answers no HTTPS record,
@@ -34,17 +34,17 @@ public interface IAetherUplinkReader
 public static class AetherUplink
 {
     /// <summary>
-    /// The names PattN gives its TUN: Xray's (V2rayInboundService) and sing-box's (SingboxInboundService), and the one
+    /// The names v2block gives its TUN: Xray's (V2rayInboundService) and sing-box's (SingboxInboundService), and the one
     /// WindowsUtils.RemoveTunDevice derives sing-box's Wintun adapter from. On macOS either TUN is a utun that the system
     /// or Xray numbers (<see cref="IsTun" />).
     /// </summary>
     public static readonly IReadOnlyList<string> TunNames = ["xray_tun", "singbox_tun", "wintunsingbox_tun"];
 
     /// <summary>
-    /// Whether <paramref name="name" /> is the interface of a TUN of PattN, on macOS when <paramref name="isMacOS" />, where
+    /// Whether <paramref name="name" /> is the interface of a TUN of v2block, on macOS when <paramref name="isMacOS" />, where
     /// the TUN is a utun: <paramref name="tunInterface" />, the one the configuration of the running TUN names (Xray's own,
     /// which numbers its utun at random); every utun while that name is not known (sing-box's TUN takes the next free one),
-    /// since none can be told from the TUN then. Another utun, as another VPN's, is no TUN of PattN (D2-5).
+    /// since none can be told from the TUN then. Another utun, as another VPN's, is no TUN of v2block (D2-5).
     /// </summary>
     public static bool IsTun(string name, bool isMacOS, string? tunInterface = null)
     {
@@ -668,9 +668,9 @@ public sealed class AetherMacUplinkReader : IAetherUplinkReader
 }
 
 /// <summary>
-/// When the short-lived Xray processes of Aether bind their outbounds to the uplink (D2): while a TUN of PattN runs (Xray's
+/// When the short-lived Xray processes of Aether bind their outbounds to the uplink (D2): while a TUN of v2block runs (Xray's
 /// own, or sing-box's in front of Xray) and the settings name no bind interface, which wins as it does for every
-/// configuration; PattN's own in <see cref="Default" />, fakes in tests.
+/// configuration; v2block's own in <see cref="Default" />, fakes in tests.
 /// </summary>
 public sealed class AetherUplinkBinding
 {
@@ -680,7 +680,7 @@ public sealed class AetherUplinkBinding
     /// <summary>The Xray of a latency test (AetherDelayTester).</summary>
     public const string TestRole = "test";
 
-    /// <summary>Whether a TUN of PattN runs now.</summary>
+    /// <summary>Whether a TUN of v2block runs now.</summary>
     public required Func<bool> TunRunning { get; init; }
 
     /// <summary>The uplink as the system lists it now (<see cref="AetherUplink.Find()" />); null when it has none.</summary>
@@ -691,14 +691,14 @@ public sealed class AetherUplinkBinding
 
     /// <summary>
     /// Whether the system lets the Xray, which runs unprivileged, bind to an interface at all: not on a Linux kernel before
-    /// 5.7 (E5). PattN's own asks the system (<see cref="AetherUplink.SystemBindsToInterface" />); fakes in tests.
+    /// 5.7 (E5). v2block's own asks the system (<see cref="AetherUplink.SystemBindsToInterface" />); fakes in tests.
     /// </summary>
     public Func<bool> CanBind { get; init; } = () => true;
 
     // The roles the line about the kernel was written for: once each, since the kernel does not change while the app runs.
     private readonly HashSet<string> _toldKernel = [];
 
-    /// <summary>What PattN's own exits and tests run with.</summary>
+    /// <summary>What v2block's own exits and tests run with.</summary>
     public static AetherUplinkBinding Default { get; } = new()
     {
         TunRunning = () => CoreManager.Instance.IsTunRunning,

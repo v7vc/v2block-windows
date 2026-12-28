@@ -3,7 +3,7 @@ using System.Globalization;
 namespace ServiceLib.Aether;
 
 /// <summary>
-/// The exit-node of an Aether core (PattNG core/AetherCore.kt), the outbound that what the core dials out through
+/// The exit-node of an Aether core (v2block core/AetherCore.kt), the outbound that what the core dials out through
 /// leaves Xray by. As a rule it is a plain freedom outbound with the finalMask, the dialMode and the tcpUserTimeout of
 /// the core's Aether profile, as an ordinary profile sets them on its own outbound: an Aether profile's outbound only
 /// reaches the core on the loopback address, where they would do nothing.
@@ -25,7 +25,7 @@ namespace ServiceLib.Aether;
 /// has the name by now, which an update of its subscription may have changed. See <see cref="WithNodeContent" />.
 /// </param>
 /// <param name="TcpUserTimeout">
-/// PattN: the tcpUserTimeout of the freedom exit-node, in milliseconds: the profile's where its core connects out over
+/// v2block: the tcpUserTimeout of the freedom exit-node, in milliseconds: the profile's where its core connects out over
 /// TCP (TcpUserTimeoutRule.ValueOf), else null. The WARP keys window sets none.
 /// </param>
 public sealed record AetherExit(
@@ -89,7 +89,7 @@ public sealed record AetherExit(
 
     /// <summary>
     /// Whether <paramref name="profile" /> can be an exit-node: a single profile Xray builds, as a proxy chain takes it
-    /// for a hop, and no Aether one, whose core is the one that dials out. PattN: a type Xray supports, or a custom
+    /// for a hop, and no Aether one, whose core is the one that dials out. v2block: a type Xray supports, or a custom
     /// outbound made for Xray; never a group, a chain, a custom configuration or a type sing-box alone runs, which would
     /// give no outbound.
     /// </summary>
@@ -166,9 +166,9 @@ public sealed record AetherExit(
     /// The digest <see cref="NodeContent" /> holds of <paramref name="profile" />, the exit-node a <see cref="Node" />
     /// names; it holds secrets as well. Like the digest of hops, see <see cref="Through" />, it covers what the profile
     /// connects with, not its name, its id or its subscription, which every update of its subscription renews: a node
-    /// an update leaves as it was is the same node. The digests are compared inside PattN alone.
+    /// an update leaves as it was is the same node. The digests are compared inside v2block alone.
     /// <para>
-    /// PattN: a custom outbound profile holds no more than the name of the file its outbound is in, which every import
+    /// v2block: a custom outbound profile holds no more than the name of the file its outbound is in, which every import
     /// of a subscription copies under a new name, and which can be edited in place. What it connects with is that
     /// outbound, which <paramref name="outboundText" /> reads for such a profile as the configuration reads it
     /// (CoreConfigContext.CustomOutboundContent); without it, or without the file, the file name tells it apart. Digests
@@ -181,8 +181,8 @@ public sealed record AetherExit(
     }
 
     /// <summary>
-    /// <paramref name="profile" /> without what a subscription's update renews (PattNG ProfileItem.duplicateIdentity):
-    /// a copy with the id, the name, the subscription, the version and PattN's per-row settings cleared, and for a custom
+    /// <paramref name="profile" /> without what a subscription's update renews (v2block ProfileItem.duplicateIdentity):
+    /// a copy with the id, the name, the subscription, the version and v2block's per-row settings cleared, and for a custom
     /// outbound profile the outbound <paramref name="outboundText" /> reads in place of its file name.
     /// </summary>
     private static ProfileItem IdentityOf(ProfileItem profile, Func<ProfileItem, string?>? outboundText)
@@ -230,11 +230,11 @@ public sealed record AetherExit(
 public sealed record AetherExitNode(string Name, int Profiles);
 
 /// <summary>
-/// What a profile name finds (PattNG dto/ByName.kt), as a proxy chain names its hops, and an Aether profile and the
+/// What a profile name finds (v2block dto/ByName.kt), as a proxy chain names its hops, and an Aether profile and the
 /// WARP keys window their exit-node: the <see cref="One" /> profile that has it, <see cref="None" />, when none has it
 /// any more, as after it was renamed or deleted, or <see cref="Several" />, among which the name cannot tell the one
 /// meant. Names are told apart without the spaces around them, as the lists that offer them show them: the spaces
-/// PattNG trims, see <see cref="KotlinText" />.
+/// v2block trims, see <see cref="KotlinText" />.
 /// </summary>
 public abstract record ByName<T>
 {
@@ -288,7 +288,7 @@ public static class ByName
 }
 
 /// <summary>
-/// What the name of the profile an Aether core dials out through gives (PattNG ExitNodeOutbound), see
+/// What the name of the profile an Aether core dials out through gives (v2block ExitNodeOutbound), see
 /// <see cref="AetherExit.Node" />: the <see cref="One" /> profile that has it, which the configuration builds as a
 /// chain builds a hop, or the <see cref="Problem" /> that leaves the core without an exit-node.
 /// </summary>

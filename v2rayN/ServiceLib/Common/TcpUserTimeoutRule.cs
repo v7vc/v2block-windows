@@ -2,10 +2,10 @@ using System.Globalization;
 
 namespace ServiceLib.Common;
 
-// PattN: fork-only file, PattNG core/TcpUserTimeoutRule.kt.
+// v2block: fork-only file, v2block core/TcpUserTimeoutRule.kt.
 
 /// <summary>
-/// PattN: where the tcpUserTimeout of a profile counts (PattNG TcpUserTimeoutRule). Like the dialMode it goes to the
+/// v2block: where the tcpUserTimeout of a profile counts (v2block TcpUserTimeoutRule). Like the dialMode it goes to the
 /// sockopt of the outbound, in milliseconds, and Xray sets it on TCP sockets alone (TCP_USER_TIMEOUT; the fork adds
 /// Windows TCP_MAXRTMS and macOS TCP_RXT_CONNDROPTIME), so the editors show it, a configuration writes it and a link
 /// carries it only where the connection of the outbound is TCP. Elsewhere a value the profile holds is kept, unused.
@@ -66,7 +66,7 @@ public static class TcpUserTimeoutRule
 
     /// <summary>
     /// A tcpUserTimeout as a link or the VMess JSON writes it, or a field holds it: a whole number above 0, read as
-    /// PattNG's toIntOrNull reads it; null for anything else, a blank included.
+    /// v2block's toIntOrNull reads it; null for anything else, a blank included.
     /// </summary>
     public static int? Parse(string? text)
     {

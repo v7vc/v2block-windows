@@ -1,9 +1,9 @@
 namespace ServiceLib.Aether;
 
 /// <summary>
-/// An endpoint the core dials: an IP literal in its canonical form and a port (PattNG dto/AetherEndpoint.kt). The
+/// An endpoint the core dials: an IP literal in its canonical form and a port (v2block dto/AetherEndpoint.kt). The
 /// canonical IPv6 form is written here rather than by IPAddress, which keeps a dotted IPv4 tail and takes zone ids,
-/// both of which PattNG rewrites or refuses: lowercase hex, the longest run of two or more zero groups compressed
+/// both of which v2block rewrites or refuses: lowercase hex, the longest run of two or more zero groups compressed
 /// (the first one on a tie), a single zero group left as it is, and an embedded IPv4 address written as hex.
 /// </summary>
 public sealed record AetherEndpoint(string Host, int Port)

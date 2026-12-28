@@ -3,7 +3,7 @@ using System.Globalization;
 namespace ServiceLib.Aether;
 
 /// <summary>
-/// The Aether core a configuration runs on (PattNG core/AetherCore.kt), as the arguments its process is started with,
+/// The Aether core a configuration runs on (v2block core/AetherCore.kt), as the arguments its process is started with,
 /// the listeners among them. The core of a profile is built from the profile's settings, or is the command line the
 /// profile carries in their place. A command line is read as written and run as written, so that what the profile
 /// says is what runs. Two cores with the same arguments are one core, which is how one process comes to serve several
@@ -61,14 +61,14 @@ public sealed record AetherCore
 
     /// <summary>
     /// Every port the core listens on as its modes run, its HTTP proxies' too, see <see cref="ListenerGroups" />: the
-    /// ports it is told, and its defaults for the listeners it is not told about (PattNG AetherCore.ports); an inbound of
+    /// ports it is told, and its defaults for the listeners it is not told about (v2block AetherCore.ports); an inbound of
     /// the configuration cannot share one.
     /// </summary>
     public List<int> Ports => PortsOf(BoundListeners()).Distinct().ToList();
 
     /// <summary>
     /// The first port two of the listeners the core holds at one time share, as a command written by hand may name; null
-    /// when each has a port of its own (PattNG AetherCore.sharedPort). The core would bind one of them and fail on the
+    /// when each has a port of its own (v2block AetherCore.sharedPort). The core would bind one of them and fail on the
     /// other. Ports are told apart by number, as everywhere else in the app. Tor or Psiphon alone lets the core's own HTTP
     /// proxy go before that carrier's is bound, so those two may share a port, see <see cref="ListenerGroups" />.
     /// </summary>
@@ -93,7 +93,7 @@ public sealed record AetherCore
 
     /// <summary>
     /// The first option of a listener the core binds whose address the core does not take; null when it takes each
-    /// (PattNG AetherCore.invalidListener). The core reads each as an IP address and a port, and where it cannot read one
+    /// (v2block AetherCore.invalidListener). The core reads each as an IP address and a port, and where it cannot read one
     /// it quietly listens on its default, for its own, Tor's or Psiphon's listener, or not at all, for an HTTP proxy,
     /// while the app would go by the address written (aether lib.rs, tor.rs and psiphon.rs). A blank address, or "off",
     /// turns an HTTP proxy off. A message names the option, not the address, which is free text the log must not carry.
@@ -105,7 +105,7 @@ public sealed record AetherCore
 
     /// <summary>
     /// The option of the listener the app dials, see <see cref="AetherArguments.ListenerFlagOf" />, when the core takes its
-    /// address but the app does not reach it there (PattNG AetherCore.unreachableListener); null when it does, or when the
+    /// address but the app does not reach it there (v2block AetherCore.unreachableListener); null when it does, or when the
     /// command names none and the app gives it one. The app dials the core on 127.0.0.1 (the Xray outbound, the readiness
     /// probe, the port checks), which a listener on 0.0.0.0 answers as well, and one on :: outside Windows, see
     /// <see cref="AetherArguments.ReachesLoopback" />, but one on 127.0.0.2, ::1 or a network's address does not: the
@@ -151,7 +151,7 @@ public sealed record AetherCore
     }
 
     /// <summary>
-    /// The listener options the core binds as its arguments run it, in the groups it holds at one time (PattNG
+    /// The listener options the core binds as its arguments run it, in the groups it holds at one time (v2block
     /// AetherCore.listenerGroups): its own and its HTTP proxy always, Tor's listener with Tor inside or around the tunnel
     /// and Tor's HTTP proxy with Tor run in any way, and the same for Psiphon, all of them for the whole run. An option of
     /// a mode that does not run binds nothing (aether lib.rs, tor.rs and psiphon.rs). Tor or Psiphon alone, see
@@ -211,7 +211,7 @@ public sealed record AetherCore
     }
 
     /// <summary>
-    /// The tunnel as a row of the profile list names it (PattNG MainServerRowModels): the parts of the path from the
+    /// The tunnel as a row of the profile list names it (v2block MainServerRowModels): the parts of the path from the
     /// outside in, joined by arrows, the WARP protocol named by <paramref name="label" /> when given.
     /// </summary>
     public string PathLabel(Func<AetherProtocol, string>? label = null)
@@ -343,7 +343,7 @@ public sealed record AetherCore
     }
 
     /// <summary>
-    /// The words of a command line: split on whitespace as PattNG splits it (see <see cref="KotlinText" />), with single
+    /// The words of a command line: split on whitespace as v2block splits it (see <see cref="KotlinText" />), with single
     /// or double quotes keeping a word together. There
     /// are no escapes, a quote opens a word even when nothing follows it ("" is an empty word), and an unclosed quote
     /// runs to the end. The words are passed to the process one by one, so no shell or Windows quoting rule changes one.

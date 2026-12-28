@@ -1,7 +1,7 @@
 namespace ServiceLib.Handler.Builder;
 
 /// <summary>
-/// PattN: the Aether part of the context builder (design 2.7.2, 2.7.6, 2.9; PattNG core/CoreConfigContextBuilder.kt).
+/// v2block: the Aether part of the context builder (design 2.7.2, 2.7.6, 2.9; v2block core/CoreConfigContextBuilder.kt).
 /// What needs the database is done here, since the generator is synchronous: the exit-node of an Aether profile is looked
 /// up by its name, the names its core asks Xray for are protected under the TUN, a policy group a filter fills keeps one
 /// Aether core, and a proxy chain holding an Aether profile is built whole or not at all.
@@ -85,12 +85,12 @@ public partial class CoreConfigContextBuilder
     /// filter fills loses its Aether children that need another core, with a warning each, in
     /// <paramref name="childIndexIds" /> and <paramref name="result" />.
     /// <para>
-    /// A proxy chain holding an Aether profile is built whole or not at all (critique 4, PattNG chainHops): without a hop
+    /// A proxy chain holding an Aether profile is built whole or not at all (critique 4, v2block chainHops): without a hop
     /// it would carry the traffic a shorter way than it names, as to WARP directly where a hop was to hide it, or, under
-    /// sing-box, which runs no Aether profile, without WARP at all. Other chains keep PattN's way.
+    /// sing-box, which runs no Aether profile, without WARP at all. Other chains keep v2block's way.
     /// </para>
     /// <para>
-    /// A policy group a filter fills can catch several Aether profiles while one core serves one of them (PattNG
+    /// A policy group a filter fills can catch several Aether profiles while one core serves one of them (v2block
     /// withOneAetherProfile): see <see cref="AetherMembers.WithOneAetherProfile" />. Members picked by hand stay; a
     /// conflict among them refuses the configuration when it is generated.
     /// </para>

@@ -1,9 +1,9 @@
 namespace ServiceLib.Aether;
 
 /// <summary>
-/// PattN: what the WARP keys window reads and runs beyond its own fields (PattNG ui/server/AetherKeysRepository.kt,
+/// v2block: what the WARP keys window reads and runs beyond its own fields (v2block ui/server/AetherKeysRepository.kt,
 /// AetherKeysSource): its settings, the keys in use, a run that gets new ones, the live session, the core folder and the
-/// exit-nodes. <see cref="AetherKeysSource" /> is PattN's own; the tests give one of theirs, which reaches no network,
+/// exit-nodes. <see cref="AetherKeysSource" /> is v2block's own; the tests give one of theirs, which reaches no network,
 /// runs no core and writes no settings file.
 /// </summary>
 public interface IAetherKeysSource
@@ -40,7 +40,7 @@ public interface IAetherKeysSource
 }
 
 /// <summary>
-/// The WARP keys window's source in PattN (PattNG AetherKeysRepository): its settings, kept in
+/// The WARP keys window's source in v2block (v2block AetherKeysRepository): its settings, kept in
 /// <see cref="Config.AetherItem" /> apart from every profile, and the keys, which every Aether profile shares. Whether the
 /// core is there, whether a session runs and the exit-nodes are told as the Aether editor tells them.
 /// <paramref name="save" /> writes the settings file, ConfigTextHandler.SaveConfig unless a test gives one that writes none.
@@ -98,7 +98,7 @@ public sealed class AetherKeysSource(Config config, Func<Config, Task<int>>? sav
     }
 
     /// <summary>
-    /// The settings <paramref name="item" /> holds (PattNG loadSettings): each one as stored, or its default where none
+    /// The settings <paramref name="item" /> holds (v2block loadSettings): each one as stored, or its default where none
     /// is; a kind or a fingerprint no build wrote reads as the default one.
     /// </summary>
     public static AetherKeysSettings SettingsOf(AetherItem? item)
@@ -129,7 +129,7 @@ public sealed class AetherKeysSource(Config config, Func<Config, Task<int>>? sav
     }
 
     /// <summary>
-    /// Puts <paramref name="settings" /> in <paramref name="item" /> (PattNG saveSettings): text as written, but the ECH DNS
+    /// Puts <paramref name="settings" /> in <paramref name="item" /> (v2block saveSettings): text as written, but the ECH DNS
     /// and domain trimmed and not at all while blank or the default, so that they read as the default, whatever that
     /// comes to be, as a profile's ECH resolver and domain do.
     /// </summary>

@@ -1,6 +1,6 @@
 namespace ServiceLib.Aether;
 
-/// <summary>An exit Xray process, as <see cref="AetherExitService" /> stops it: PattN's ProcessService, or a fake in tests.</summary>
+/// <summary>An exit Xray process, as <see cref="AetherExitService" /> stops it: v2block's ProcessService, or a fake in tests.</summary>
 public interface IAetherExitProcess
 {
     bool HasExited { get; }
@@ -9,7 +9,7 @@ public interface IAetherExitProcess
     Task StopAsync();
 }
 
-/// <summary>What <see cref="AetherExitService" /> works with: PattN's own in <see cref="Default" />, fakes in tests.</summary>
+/// <summary>What <see cref="AetherExitService" /> works with: v2block's own in <see cref="Default" />, fakes in tests.</summary>
 public sealed class AetherExitHost
 {
     /// <summary>The Aether listen port of the settings; the exit takes none of it and the three ports after it.</summary>
@@ -33,7 +33,7 @@ public sealed class AetherExitHost
     /// <summary>How long the exit Xray may take to listen.</summary>
     public TimeSpan StartWait { get; init; } = TimeSpan.FromSeconds(5);
 
-    /// <summary>What PattN's own exits run with.</summary>
+    /// <summary>What v2block's own exits run with.</summary>
     public static AetherExitHost Default()
     {
         return new AetherExitHost
@@ -102,7 +102,7 @@ public sealed class AetherExitHost
 
 /// <summary>
 /// The exit of a core of its own: a scan or a key run dials out through a short-lived Xray process (design 2.6.5, the
-/// desktop's stand-in for PattNG's in-process Libv2ray.openExit), whose secondary-socks inbound on a free loopback port
+/// desktop's stand-in for v2block's in-process Libv2ray.openExit), whose secondary-socks inbound on a free loopback port
 /// sends what the core sends out by the exit-node, as the session's Xray does for the session's core. Under the TUN its
 /// freedom exit-node resolves names with the direct DNS servers (critique 19), and while a TUN runs its outbounds dial out
 /// by the uplink rather than into the TUN, unless the settings name a bind interface (AetherUplinkBinding, D2).
@@ -185,7 +185,7 @@ public sealed class AetherExitService(AetherExitHost host)
     /// <summary>
     /// A new name for the configuration file of an exit Xray in binConfigs. Its name holds "Test", as those of the latency
     /// tests' configurations do: the hourly sweep of binConfigs (TaskManager) removes such a file an hour old, so that one
-    /// left behind by a PattN that ended without closing its exit, with the outbound of the exit-node's profile in it, does
+    /// left behind by a v2block that ended without closing its exit, with the outbound of the exit-node's profile in it, does
     /// not stay; Xray reads its configuration only as it starts.
     /// </summary>
     public static string ConfigFileName()

@@ -1,10 +1,13 @@
 namespace ServiceLib.Aether;
 
-/// <summary>What a scan found: the endpoint, and the inner hop's of a two-hop tunnel that names one.</summary>
-public sealed record AetherScanResult(AetherEndpoint Endpoint, AetherEndpoint? InnerHop = null);
+/// <summary>
+/// What a scan found: the endpoint, the inner hop's of a two-hop tunnel that names one, and the MASQUE server name the
+/// scan moved to, as only gateways reached with it answered; null when it kept the first.
+/// </summary>
+public sealed record AetherScanResult(AetherEndpoint Endpoint, AetherEndpoint? InnerHop = null, string? MasqueSni = null);
 
 /// <summary>
-/// Reading the endpoint a scan of the core found out of its output (PattNG core/AetherScanner.kt).
+/// Reading the endpoint a scan of the core found out of its output (v2block core/AetherScanner.kt).
 /// </summary>
 public static partial class AetherScanner
 {
@@ -14,18 +17,18 @@ public static partial class AetherScanner
     /// <summary>The source label of a scan's output.</summary>
     public const string Source = "aether-scan";
 
-    // PattNG's \S is Java's: anything but ASCII white space, where .NET's also leaves out the other spaces of Unicode.
+    // v2block's \S is Java's: anything but ASCII white space, where .NET's also leaves out the other spaces of Unicode.
     private const string NonSpace = @"[^ \t\n\x0B\f\r]";
 
     /// <summary>
-    /// Scans for an endpoint of <paramref name="profile" /> (PattNG scan): a core of its own on the scan arguments of the
+    /// Scans for an endpoint of <paramref name="profile" /> (v2block scan): a core of its own on the scan arguments of the
     /// profile's settings (<see cref="AetherArguments.Build" /> with scan), dialling out through the profile's exit-node,
     /// until its output names what <see cref="Matcher" /> looks for, for at most <see cref="ScanTimeout" />. Its lines go
     /// to <paramref name="onOutput" /> as they come, for the log panel of a window. The value of a run that ended without
     /// an endpoint is null; <see cref="AetherRunResult{T}.Outcome" /> tells a run whose exit did not open
     /// (<see cref="AetherRunOutcome.NoExit" />), whose core could not start (<see cref="AetherRunOutcome.NotStarted" />),
     /// and one that a stop of every core ended or kept from starting (<see cref="AetherRunOutcome.Stopped" />: an update
-    /// of aether-core, or PattN exits). Only a cancellation of <paramref name="ct" /> throws
+    /// of aether-core, or v2block exits). Only a cancellation of <paramref name="ct" /> throws
     /// <see cref="OperationCanceledException" />.
     /// </summary>
     public static Task<AetherRunResult<AetherScanResult>> ScanAsync(
@@ -57,7 +60,8 @@ public static partial class AetherScanner
             Exit = AetherExit.Of(profile),
             OnOutput = onOutput,
         };
-        var exitRuled = !KotlinText.IsBlank(extra.AetherExitLoc);
+        // Through the Psiphon that makes the handshake, the exit rule holds at its region unless the profile names one.
+        var exitRuled = !KotlinText.IsBlank(extra.AetherExitLoc) || AetherArguments.HandshakeViaOf(profile) != null;
         return await cores.RunUntilAsync(run, timeout, Matcher(protocol, exitRuled), ct).ConfigureAwait(false);
     }
 
@@ -65,9 +69,26 @@ public static partial class AetherScanner
     /// What ends a scan, line by line. Without an exit rule, the line that names the endpoint. With one, the core names
     /// its endpoint before it checks the exit behind it and looks again when the rule refuses it, so the endpoint named
     /// last counts only once the core has accepted its exit. Masque-in-masque and WireGuard over MASQUE say they are ready
-    /// after that check, so their line stands on its own either way.
+    /// after that check, so their line stands on its own either way. The result carries the server name the scan moved
+    /// to, which the core keeps for the rest of its run.
     /// </summary>
     public static Func<string, AetherScanResult?> Matcher(AetherProtocol protocol, bool exitRuled)
+    {
+        var endpoint = EndpointMatcher(protocol, exitRuled);
+        string? movedTo = null;
+        return line =>
+        {
+            var moved = MasqueSniMoveRegex().Match(line);
+            if (moved.Success)
+            {
+                movedTo = moved.Groups[1].Value;
+            }
+            return endpoint(line) is { } found ? found with { MasqueSni = movedTo } : null;
+        };
+    }
+
+    /// <summary><see cref="Matcher" /> for the endpoint alone.</summary>
+    private static Func<string, AetherScanResult?> EndpointMatcher(AetherProtocol protocol, bool exitRuled)
     {
         if (!exitRuled || protocol == AetherProtocol.Mim || protocol == AetherProtocol.WgOverMasque)
         {
@@ -176,4 +197,9 @@ public static partial class AetherScanner
 
     [GeneratedRegex("exit location " + NonSpace + "+ rejected", RegexOptions.CultureInvariant)]
     private static partial Regex ExitRejectedRegex();
+
+    // The core's word that a scan reached gateways only with another server name of its list, which it sends from then on
+    // (aether modes/masque.rs).
+    [GeneratedRegex(@"the scan reached gateways only with the server name ([^ \t\n\x0B\f\r;]+); switching to it", RegexOptions.CultureInvariant)]
+    private static partial Regex MasqueSniMoveRegex();
 }

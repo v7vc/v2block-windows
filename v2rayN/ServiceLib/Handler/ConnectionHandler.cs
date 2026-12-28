@@ -111,8 +111,8 @@ public static class ConnectionHandler
     }
 
     /// <summary>
-    /// PattN: the real ping of a profile that runs on an Aether core, within <paramref name="timeout" />, what is left of
-    /// its test's budget (design 2.12.2, PattNG AetherDelayTester.requestDelay): the best of up to two requests for
+    /// v2block: the real ping of a profile that runs on an Aether core, within <paramref name="timeout" />, what is left of
+    /// its test's budget (design 2.12.2, v2block AetherDelayTester.requestDelay): the best of up to two requests for
     /// <paramref name="url" /> through <paramref name="webProxy" />, the second on the connection of the first, each given
     /// what is left, none started with less than a second left (<see cref="AetherDelayTester.BestOfAttemptsAsync" />).
     /// Only an answer of 200 or 204 counts. -1 when none was answered in time; a cancellation of

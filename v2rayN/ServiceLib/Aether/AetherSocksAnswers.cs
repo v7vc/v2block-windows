@@ -1,7 +1,7 @@
 namespace ServiceLib.Aether;
 
 /// <summary>
-/// PattN (PattNG core/SocksAnswers.kt): whether the SOCKS5 server on a loopback port answers its greeting, asked over at
+/// v2block (v2block core/SocksAnswers.kt): whether the SOCKS5 server on a loopback port answers its greeting, asked over at
 /// most one connection per port at a time.
 /// <para>
 /// An Aether core binds its listener as it starts and serves it only once its tunnel is up. Until then the system queues

@@ -1,7 +1,7 @@
 namespace ServiceLib.Aether;
 
 /// <summary>
-/// PattN: what the Aether outbounds of one Xray configuration need (design 2.7.2), shared by every copy of its
+/// v2block: what the Aether outbounds of one Xray configuration need (design 2.7.2), shared by every copy of its
 /// <see cref="CoreConfigContext" />, as <see cref="CoreConfigContext.EchOutbounds" /> is. The outbounds record
 /// themselves here while they are built; CoreConfigV2rayService.GenAether then settles on the one core they need, which
 /// it leaves in <see cref="Core" /> for the session or the test that starts it. The exit-node lookups are the builder's

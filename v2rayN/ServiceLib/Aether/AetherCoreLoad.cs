@@ -19,8 +19,8 @@ public sealed class AetherCoreLoadSteps
     public required Func<Task> CancelProbes { get; init; }
 
     /// <summary>
-    /// Kills the cores an earlier PattN left behind and waits for them (AetherCoreManager.ReapLeftovers): one may hold a
-    /// port the check before Xray starts looks at, which nothing else would free (PattNG reapStale before its check).
+    /// Kills the cores an earlier v2block left behind and waits for them (AetherCoreManager.ReapLeftovers): one may hold a
+    /// port the check before Xray starts looks at, which nothing else would free (v2block reapStale before its check).
     /// </summary>
     public required Action ReapLeftovers { get; init; }
 
@@ -31,7 +31,7 @@ public sealed class AetherCoreLoadSteps
     public required Func<int?> SecondaryPort { get; init; }
 
     /// <summary>
-    /// Whether a loopback port can be listened on now, by TCP, and by UDP as well when asked: PattN's own probe,
+    /// Whether a loopback port can be listened on now, by TCP, and by UDP as well when asked: v2block's own probe,
     /// <see cref="AetherCoreLoad.CanListen" />, which tests use with listeners of their own on the ports.
     /// </summary>
     public Func<int, bool, bool> CanListen { get; init; } = AetherCoreLoad.CanListen;
@@ -71,7 +71,7 @@ public enum AetherCoreLoadOutcome
 }
 
 /// <summary>
-/// PattN: the Aether part of CoreManager.LoadCore (design 2.6.4, PattNG CoreServiceManager.launchCore), in steps that
+/// v2block: the Aether part of CoreManager.LoadCore (design 2.6.4, v2block CoreServiceManager.launchCore), in steps that
 /// LoadCore takes among its own lines, so that the order is tested without processes. Once the configuration is
 /// generated, <see cref="BeforeStopAsync" />: a configuration whose Aether core cannot run leaves the cores that run alone,
 /// and a latency test's core, which may hold the Aether listen port, is cancelled before the old cores stop. Once they
@@ -116,7 +116,7 @@ public static class AetherCoreLoad
     }
 
     /// <summary>
-    /// What follows the stop of the old cores, before Xray starts (D3): once the cores an earlier PattN left behind are
+    /// What follows the stop of the old cores, before Xray starts (D3): once the cores an earlier v2block left behind are
     /// killed, every loopback port the Aether core the configuration needs listens on, and the port of the secondary-socks
     /// inbound Xray opens for it, by UDP as well, which that inbound serves, can be listened on now. A port another
     /// program holds would have the core or Xray fail to listen, or an Aether outbound dial that program; one the system
@@ -157,7 +157,7 @@ public static class AetherCoreLoad
     /// on, as <paramref name="canListen" /> finds them (<see cref="CanListen" />), naming the first port that cannot; null
     /// when every one can. A port of the core outside 1..65535, which a command written by hand may name (D3-1), comes
     /// first, with what it is; then the option of a listener whose address the core does not take, where it would quietly
-    /// listen on its default instead (PattNG launchCore), and that of the listener the app dials where it does not reach
+    /// listen on its default instead (v2block launchCore), and that of the listener the app dials where it does not reach
     /// it; then a port two listeners of such a command share, which the core would bind once, named.
     /// </summary>
     public static string? PortsProblem(AetherCore core, int? secondaryPort, Func<int, bool, bool> canListen)
@@ -396,7 +396,7 @@ public static class AetherCoreLoad
 }
 
 /// <summary>
-/// PattN (critique 15): the turns CoreManager's loads and stops take, and the stop that follows an Aether core that exits on
+/// v2block (critique 15): the turns CoreManager's loads and stops take, and the stop that follows an Aether core that exits on
 /// its own, which takes its turn with them. Each load that replaces the cores, and each stop, starts a new generation; the
 /// session started by a load carries its generation, and its end stops the cores only while that generation is still the
 /// one that runs: a core that dies while a reload starts the next cores never stops them. A load that fails before it

@@ -19,7 +19,7 @@ public enum EConfigType
     PolicyGroup = 101,
     ProxyChain = 102,
 
-    // PattN: fork-only type. Its value stays clear of the values upstream v2rayN assigns, so that a type added
-    // upstream later cannot collide with it on merge (as PattNG's AETHER(500)).
+    // v2block: fork-only type. Its value stays clear of the values upstream v2rayN assigns, so that a type added
+    // upstream later cannot collide with it on merge (as v2block's AETHER(500)).
     Aether = 500,
 }

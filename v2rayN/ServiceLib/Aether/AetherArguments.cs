@@ -3,7 +3,7 @@ using System.Globalization;
 namespace ServiceLib.Aether;
 
 /// <summary>
-/// The arguments an Aether core is started with (PattNG AetherCoreManager.kt): those a profile's settings give, and the
+/// The arguments an Aether core is started with (v2block AetherCoreManager.kt): those a profile's settings give, and the
 /// reading of a command line, word by word, the way the core reads it. Nothing here starts a process or touches a file.
 /// </summary>
 public static class AetherArguments
@@ -16,7 +16,7 @@ public static class AetherArguments
 
     /// <summary>
     /// The option that names the core's own HTTP proxy, which a command written by hand may open beside its SOCKS
-    /// listener. The app names none, but the port it names is the core's as well (PattNG AetherCoreManager.kt).
+    /// listener. The app names none, but the port it names is the core's as well (v2block AetherCoreManager.kt).
     /// </summary>
     public const string HttpProxy = "--http-proxy";
 
@@ -28,7 +28,7 @@ public static class AetherArguments
 
     /// <summary>
     /// The ports the core's SOCKS listeners take where a command written by hand does not name them (aether cli.rs,
-    /// PattNG AetherCoreManager.defaultListenerPorts): its own 1819, Tor's 1820 and Psiphon's 1821. The HTTP proxies are
+    /// v2block AetherCoreManager.defaultListenerPorts): its own 1819, Tor's 1820 and Psiphon's 1821. The HTTP proxies are
     /// off unless named, and the app's own commands name every listener they run.
     /// </summary>
     public static readonly IReadOnlyDictionary<string, int> DefaultListenerPorts = new Dictionary<string, int>
@@ -59,14 +59,14 @@ public static class AetherArguments
     /// <summary>
     /// The server name the MASQUE handshakes put in their ClientHello unless a profile names another. The core is
     /// always given it over MASQUE, so its own default does not apply. The HTTP host of the CONNECT request stays the
-    /// core's (PattNG AppConfig.AETHER_MASQUE_SNI).
+    /// core's (v2block AppConfig.AETHER_MASQUE_SNI).
     /// </summary>
     public const string DefaultMasqueSni = "chatgpt.com";
 
-    /// <summary>Where the core asks for the ECH key unless a profile names another resolver (PattNG AppConfig.AETHER_ECH_DNS).</summary>
+    /// <summary>Where the core asks for the ECH key unless a profile names another resolver (v2block AppConfig.AETHER_ECH_DNS).</summary>
     public const string DefaultEchDns = "udp://1.1.1.1";
 
-    /// <summary>The domain whose ECH key the core takes unless a profile names another (PattNG AppConfig.AETHER_ECH_DOMAIN).</summary>
+    /// <summary>The domain whose ECH key the core takes unless a profile names another (v2block AppConfig.AETHER_ECH_DOMAIN).</summary>
     public const string DefaultEchDomain = "cloudflare-ech.com";
 
     /// <summary>The carriers as <see cref="PathOf" /> names them, beside the names of <see cref="AetherProtocol" />.</summary>
@@ -84,7 +84,7 @@ public static class AetherArguments
     /// The text of a setting as the value of an option of the core: trimmed, and null when it is blank or starts with
     /// '-'. No value of these settings starts so, and one that did would read as an option of its own wherever the app
     /// looks options up word by word: a link carrying dns=--upstream would leave the core without the upstream the app
-    /// gives it, so that it dialled out around Xray. Trimmed by Kotlin's whitespace, as PattNG trims it (see
+    /// gives it, so that it dialled out around Xray. Trimmed by Kotlin's whitespace, as v2block trims it (see
     /// <see cref="KotlinText" />): the core would keep the separators U+001C to U+001F, and trims U+0085 itself.
     /// </summary>
     public static string? SettingValue(string? value)
@@ -104,7 +104,48 @@ public static class AetherArguments
     }
 
     /// <summary>
-    /// Whether the core connects out over TCP, which is what it dials through the exit-node (PattNG
+    /// Whether the core takes a region to make the HTTP/3 handshake of the tunnel from, its --handshake-via (aether
+    /// handoff.rs): a WARP tunnel over MASQUE on HTTP/3, so none <see cref="MasqueOverHttp2" /> puts on HTTP/2. Over
+    /// IPv6 as over IPv4: the fork's aether hands a connection over on either since 2.5.2.
+    /// </summary>
+    public static bool TakesHandshakeVia(AetherProtocol protocol, AetherTransport transport, AetherTor tor, AetherPsiphon psiphon)
+    {
+        return protocol.OverMasque && tor != AetherTor.Only && psiphon != AetherPsiphon.Only
+               && !MasqueOverHttp2(protocol, transport, tor, psiphon);
+    }
+
+    /// <summary>
+    /// <paramref name="value" /> as the region --handshake-via takes, two letters in capitals; null for anything else, a
+    /// proxy's URL included, which the core refuses beside the upstream the app always gives it. Trimmed and capitalized
+    /// as v2block reads it (see <see cref="KotlinText" />).
+    /// </summary>
+    public static string? HandshakeRegionOf(string? value)
+    {
+        var region = value == null ? null : KotlinText.Uppercase(KotlinText.Trim(value));
+        return region is { Length: 2 } && region.All(it => it is >= 'A' and <= 'Z') ? region : null;
+    }
+
+    /// <summary>
+    /// The region whose Psiphon makes the HTTP/3 handshake of the tunnel of <paramref name="profile" />, run with
+    /// <paramref name="tor" /> and <paramref name="psiphon" />, the profile's own where null, where the core takes one,
+    /// see <see cref="TakesHandshakeVia" />; null where it does not, or the profile names none.
+    /// </summary>
+    public static string? HandshakeViaOf(ProfileItem profile, AetherTor? tor = null, AetherPsiphon? psiphon = null)
+    {
+        var extra = profile.GetProtocolExtra();
+        var region = HandshakeRegionOf(extra.AetherHandshakeVia);
+        return region != null
+               && TakesHandshakeVia(
+                   AetherProtocol.FromString(extra.AetherProtocol),
+                   AetherTransport.FromString(extra.AetherTransport),
+                   tor ?? AetherTor.FromString(extra.AetherTor),
+                   psiphon ?? AetherPsiphon.FromString(extra.AetherPsiphon))
+            ? region
+            : null;
+    }
+
+    /// <summary>
+    /// Whether the core connects out over TCP, which is what it dials through the exit-node (v2block
     /// AetherCore.connectsOverTcp): Tor or Psiphon alone or around the tunnel, which carry TCP alone, or a tunnel over
     /// MASQUE that runs over HTTP/2 (<see cref="MasqueOverHttp2" />); not WireGuard, WARP-in-WARP or MASQUE over HTTP/3,
     /// which reach WARP over UDP. Where it does, the tcpUserTimeout of the profile counts (TcpUserTimeoutRule).
@@ -180,7 +221,7 @@ public static class AetherArguments
         // Psiphon reports, so an ephemeral port keeps a scan core from colliding with the session's.
         // Tor around the tunnel gets a real port: Aether before 2.3.5 made the address Tor was told to
         // listen on the tunnel's upstream, and with port 0 there set it aside and dialled around Tor.
-        // PattN ships 2.3.5 or later, which dials the port Tor bound, so an ephemeral one would do now;
+        // v2block ships 2.3.5 or later, which dials the port Tor bound, so an ephemeral one would do now;
         // the ports stay as the app has always handed them out. (long: no port the app passes runs past
         // an int, and none may throw here.)
         var dialsPsiphon = psiphon == AetherPsiphon.Chain;
@@ -205,6 +246,9 @@ public static class AetherArguments
         {
             psiphonBind = 0;
         }
+        // The Psiphon that makes the HTTP/3 handshake, which a scan starts as well: it looks for gateways from where the
+        // session will, and the exit rule the region sets holds there only through it.
+        var handshakeVia = HandshakeViaOf(profile, tor, psiphon);
 
         var arguments = new List<string> { "--bind", LoopbackAddress(own) };
         if (psiphon != AetherPsiphon.Only && tor != AetherTor.Only)
@@ -263,6 +307,16 @@ public static class AetherArguments
             {
                 arguments.AddRange(AetherFingerprint.FromString(extra.AetherFingerprint).Arguments);
             }
+            // What goes ahead of every HTTP/3 handshake, which MASQUE over HTTP/2 makes none of; auto is the core's own
+            // choice and needs no word.
+            var opener = AetherOpener.FromString(extra.AetherOpener);
+            if (protocol.OverMasque && !MasqueOverHttp2(protocol, transport, tor, psiphon) && opener != AetherOpener.Auto)
+            {
+                arguments.AddRange(["--opener", opener.Type]);
+            }
+            // The HTTP/3 handshake made through Psiphon in a region abroad, the connection then handed over to this line:
+            // the tunnel leaves WARP there.
+            AddOption(arguments, "--handshake-via", handshakeVia);
 
             if (protocol == AetherProtocol.WgOverMasque)
             {
@@ -271,6 +325,8 @@ public static class AetherArguments
                 // for it, so a scan keeps the profile's own and finds a gateway that works with it.
                 AddOption(arguments, "--peer", scan ? null : AetherEndpoint.Parse(extra.AetherWiwOuter)?.ToString());
                 AddOption(arguments, "--gool-peer", AetherEndpoint.Parse(extra.AetherWiwInner)?.ToString());
+                // How the WireGuard hop is reached inside the tunnel; auto, through a public NAT64, needs no word.
+                AddOption(arguments, "--nat64", SettingValue(extra.AetherNat64));
             }
             else if (protocol.TwoHops)
             {
@@ -356,7 +412,9 @@ public static class AetherArguments
         {
             arguments.AddRange([PsiphonBind, LoopbackAddress(psiphonBind.Value)]);
         }
-        if (psiphon != AetherPsiphon.Off)
+        // The Psiphon that makes the HTTP/3 handshake takes these settings as well, but the exit country: it leaves from
+        // its region.
+        if (psiphon != AetherPsiphon.Off || handshakeVia != null)
         {
             var shape = AetherPsiphonMode.FromString(extra.AetherPsiphonMode);
             arguments.AddRange(["--psiphon-mode", shape.Type]);
@@ -373,7 +431,12 @@ public static class AetherArguments
             {
                 AddOption(arguments, "--psiphon-cdn-sets", AetherPsiphonCdnSet.Join(AetherPsiphonCdnSet.Parse(extra.AetherPsiphonCdnSets)));
             }
-            AddOption(arguments, "--psiphon-region", SettingValue(extra.AetherPsiphonRegion));
+            if (psiphon != AetherPsiphon.Off)
+            {
+                AddOption(arguments, "--psiphon-region", SettingValue(extra.AetherPsiphonRegion));
+            }
+            // Whether Psiphon fetches its tactics; automatic is the core's own choice and needs no word.
+            AddOption(arguments, "--psiphon-tactics", AetherPsiphonTactics.FromString(extra.AetherPsiphonTactics).Core);
             // The bundled list, unless the profile wants Psiphon to fetch a fresh one before it dials anything.
             if (extra.AetherPsiphonBundledList != false)
             {
@@ -413,7 +476,7 @@ public static class AetherArguments
 
     /// <summary>
     /// The level the session core on <paramref name="arguments" /> runs at for the app setting
-    /// <paramref name="appLevel" /> (the pure part of PattNG AetherCoreManager.start): <see cref="CoreLogLevel" />,
+    /// <paramref name="appLevel" /> (the pure part of v2block AetherCoreManager.start): <see cref="CoreLogLevel" />,
     /// raised to the default where readiness needs the ready word, which is an info line.
     /// </summary>
     public static string SessionLogLevel(IReadOnlyList<string> arguments, string? appLevel)
@@ -471,7 +534,7 @@ public static class AetherArguments
 
     /// <summary>
     /// The carrier <paramref name="argv" /> runs alone, with no tunnel: Tor, before Psiphon when both are asked to, as the
-    /// core starts them and <see cref="PathOf" /> names them; null when neither runs alone (PattNG aloneOf). The core then
+    /// core starts them and <see cref="PathOf" /> names them; null when neither runs alone (v2block aloneOf). The core then
     /// starts nothing else.
     /// </summary>
     public static string? AloneOf(IReadOnlyList<string> argv)
@@ -510,7 +573,7 @@ public static class AetherArguments
     /// <summary>
     /// The arguments of a core of its own, a scan, a key renewal or a latency test: <paramref name="arguments" />
     /// dialling out through the exit on <paramref name="exitPort" />. An upstream they name, as a configuration exported
-    /// from a session names the session's Xray, gives way to it. (PattNG writes this as AetherCore.through on the
+    /// from a session names the session's Xray, gives way to it. (v2block writes this as AetherCore.through on the
     /// arguments without --upstream, which then always adds the upstream.)
     /// </summary>
     public static List<string> StandaloneArguments(IReadOnlyList<string> arguments, int exitPort)
@@ -637,7 +700,7 @@ public static class AetherArguments
 
     /// <summary>
     /// The tunnel <paramref name="argv" /> runs, as the names of its parts from the outside in: a carrier around the
-    /// tunnel, the WARP protocol, which <paramref name="label" /> names (PattNG's enum names, such as WG_OVER_MASQUE,
+    /// tunnel, the WARP protocol, which <paramref name="label" /> names (v2block's enum names, such as WG_OVER_MASQUE,
     /// unless given), a carrier inside it. A carrier alone is the whole tunnel, and Tor alone comes before Psiphon
     /// alone, as the core runs it before it looks at Psiphon.
     /// </summary>
@@ -720,7 +783,7 @@ public static class AetherArguments
 
     /// <summary>
     /// The address after the listener option <paramref name="flag" /> in <paramref name="argv" />, as the core reads it
-    /// (PattNG AetherCoreManager.listenerAddressAfter): its own listener's (--bind) as written, Tor's, Psiphon's and the
+    /// (v2block AetherCoreManager.listenerAddressAfter): its own listener's (--bind) as written, Tor's, Psiphon's and the
     /// HTTP proxies' trimmed by Rust's whitespace, which is .NET's (aether lib.rs, tor.rs and psiphon.rs; see
     /// <see cref="KotlinText" />); null when there is none. Every reader of a listener's address or port goes by it, so
     /// that the app and the core agree on it.
@@ -732,7 +795,7 @@ public static class AetherArguments
     }
 
     /// <summary>
-    /// Whether the core takes <paramref name="address" /> for a listener, as Rust's SocketAddr reads it (PattNG
+    /// Whether the core takes <paramref name="address" /> for a listener, as Rust's SocketAddr reads it (v2block
     /// AetherCoreManager.isSocketAddress): an IPv4 address, or an IPv6 one in brackets, then a colon and a port from 0 to
     /// 65535, leading zeros allowed. A host name is no such address, and only ASCII digits count.
     /// </summary>
@@ -806,7 +869,7 @@ public static class AetherArguments
 
     /// <summary>
     /// Whether a listener bound on <paramref name="host" />, an IPv4 address or an IPv6 one in brackets, as
-    /// <see cref="IsSocketAddress" /> takes it, answers a connection to 127.0.0.1, where the app dials the core (PattNG
+    /// <see cref="IsSocketAddress" /> takes it, answers a connection to 127.0.0.1, where the app dials the core (v2block
     /// AetherCoreManager.reachesLoopback): 127.0.0.1 itself and every IPv4 address, 0.0.0.0; and, where
     /// <paramref name="dualStack" />, every address of IPv6, ::, and the IPv4-mapped spellings of those two. Linux and
     /// macOS open an IPv6 socket to IPv4 as well unless told otherwise, which the core never does (tokio and mio set no
@@ -849,14 +912,16 @@ public static class AetherArguments
     /// <summary>
     /// The protocol <paramref name="argv" /> selects, read the way the core reads it: the last of --protocol and the
     /// protocol flags wins, a hop named without any of them selects the two-hop protocol it belongs to, warp-in-warp
-    /// before masque-in-masque, and nothing at all is masque. Gool is WireGuard over MASQUE unless --gool-classic or a
-    /// warp-in-warp hop setting, a scan of the hops included, makes it WARP-in-WARP, the classic gool, wherever they
-    /// stand.
+    /// before masque-in-masque, then --wg-peer selects WireGuard, and nothing at all is masque (aether prompt.rs). Gool
+    /// is WireGuard over MASQUE unless --gool-classic or a warp-in-warp hop setting, a scan of the hops included, makes it
+    /// WARP-in-WARP, the classic gool, wherever they stand.
     /// </summary>
     public static AetherProtocol ProtocolOf(IReadOnlyList<string> argv)
     {
         AetherProtocol? chosen = null;
         var classicMode = false;
+        // Any value, a blank one included, sets the core's variable, which then selects WireGuard.
+        var wireguardPeer = false;
         // Each hop setting is a variable of the core's environment, so the last value given counts, a blank one included.
         var hops = new Dictionary<HopSetting, string>();
         for (var index = 0; index < argv.Count; index++)
@@ -934,11 +999,18 @@ public static class AetherArguments
                 case "--mim-scan":
                     hops[HopSetting.MimPeers] = "auto";
                     break;
+
+                case "--wg-peer":
+                    if (value != null)
+                    {
+                        wireguardPeer = true;
+                    }
+                    break;
             }
         }
         // A blank value sets nothing for the core; a list of peers names hops unless it asks for a scan. Trimmed as the
         // core trims a variable of its environment (Rust's str::trim, whose whitespace is .NET's), not by Kotlin's
-        // whitespace as PattNG does: the command is read the way the core reads it.
+        // whitespace as v2block does: the command is read the way the core reads it.
         string? Given(HopSetting setting)
         {
             var text = hops.TryGetValue(setting, out var hop) ? hop.Trim() : null;
@@ -967,6 +1039,10 @@ public static class AetherArguments
         if (Pinned(HopSetting.MimOuter, HopSetting.MimInner, HopSetting.MimPeers))
         {
             return AetherProtocol.Mim;
+        }
+        if (wireguardPeer)
+        {
+            return AetherProtocol.WireGuard;
         }
         return AetherProtocol.Masque;
     }
@@ -1014,6 +1090,7 @@ public static class AetherArguments
         {
             case "wg":
             case "wireguard":
+            case "warp":
                 return AetherProtocol.WireGuard;
 
             case "gool":
@@ -1039,7 +1116,7 @@ public static class AetherArguments
         return value != null && !ScanKeywords.Contains(value.ToLowerInvariant());
     }
 
-    /// <summary>The name PattNG's AetherProtocol enum gives <paramref name="protocol" />, the default label of <see cref="PathOf" />.</summary>
+    /// <summary>The name v2block's AetherProtocol enum gives <paramref name="protocol" />, the default label of <see cref="PathOf" />.</summary>
     private static string NameOf(AetherProtocol protocol)
     {
         if (protocol == AetherProtocol.Masque)

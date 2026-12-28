@@ -1,12 +1,12 @@
 namespace ServiceLib.Aether;
 
-/// <summary>What the Aether editor finds in the core folder as it opens (PattNG isSupported, isPsiphonSupported, isTorTransportsSupported).</summary>
+/// <summary>What the Aether editor finds in the core folder as it opens (v2block isSupported, isPsiphonSupported, isTorTransportsSupported).</summary>
 public sealed record AetherEditorAvailability(bool Core, bool Psiphon, bool TorTransports);
 
 /// <summary>
-/// PattN: what the Aether editor reads and runs beyond its own fields (PattNG ui/server/AetherEditorRepository.kt,
+/// v2block: what the Aether editor reads and runs beyond its own fields (v2block ui/server/AetherEditorRepository.kt,
 /// AetherEditorSource): the programs of the core folder, the live session, the keys, the exit-nodes, a scan, the Psiphon
-/// data. <see cref="AetherEditorSource" /> is PattN's own; the tests give one of theirs, which reaches no network and runs
+/// data. <see cref="AetherEditorSource" /> is v2block's own; the tests give one of theirs, which reaches no network and runs
 /// no core.
 /// </summary>
 public interface IAetherEditorSource
@@ -57,7 +57,7 @@ public interface IAetherEditorSource
     Task<bool> SaveAsync(ProfileItem profile);
 }
 
-/// <summary>The Aether editor's source in PattN: the settings, the database, the core folder and the core manager.</summary>
+/// <summary>The Aether editor's source in v2block: the settings, the database, the core folder and the core manager.</summary>
 public sealed class AetherEditorSource(Config config) : IAetherEditorSource
 {
     private static AetherCoreManager Cores => AetherCoreManager.Instance;

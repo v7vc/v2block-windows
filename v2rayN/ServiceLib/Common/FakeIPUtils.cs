@@ -7,7 +7,7 @@ public static class FakeIPUtils
         return TryParseRange(value, Global.FakeIPv6Ranges.First(), AddressFamily.InterNetworkV6, out range, out poolSize);
     }
 
-    // PattN: the IPv4 range by the same rule as the IPv6 one
+    // v2block: the IPv4 range by the same rule as the IPv6 one
     public static bool TryParseIPv4Range(string? value, out string range, out long poolSize)
     {
         return TryParseRange(value, Global.FakeIPRanges.First(), AddressFamily.InterNetwork, out range, out poolSize);

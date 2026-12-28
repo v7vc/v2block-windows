@@ -1,11 +1,11 @@
 namespace ServiceLib.Handler.Builder;
 
 /// <summary>
-/// PattN (N1, N2; PattNG CoreConfigContextBuilder.kt resolveProxyChainProfilesFromGroup, SubEditViewModel.kt and
+/// v2block (N1, N2; v2block CoreConfigContextBuilder.kt resolveProxyChainProfilesFromGroup, SubEditViewModel.kt and
 /// RoutingEditViewModel.kt; memory "profile references by name"): the previous and the next profile a subscription names,
 /// and the profile a routing rule sends to, are found by their names, the spaces around them aside
 /// (<see cref="ByName{T}" />), which tell the one profile that has a name from none, as after a rename or a delete, and from
-/// several, among which the name cannot tell the one meant. A name none or several have is refused with PattNG's words,
+/// several, among which the name cannot tell the one meant. A name none or several have is refused with v2block's words,
 /// never taken for the first of them, nor left out of a chain that then runs a shorter way: the session is refused for
 /// it, the subscription editor and the routing rule editor do not save it, and a latency test never measures such a
 /// profile without that hop.
@@ -14,7 +14,7 @@ public partial class CoreConfigContextBuilder
 {
     /// <summary>
     /// Whether <paramref name="profile" /> can be the previous or the next profile a subscription chains its profiles with:
-    /// any profile but a custom configuration, which is no outbound a chain can pass through (PattNG takesAsHop; the
+    /// any profile but a custom configuration, which is no outbound a chain can pass through (v2block takesAsHop; the
     /// subscription editor's picker hides it too). A name that only a custom configuration has names no profile here.
     /// </summary>
     public static bool TakesAsSubscriptionNeighbour(ProfileItem profile)
@@ -33,7 +33,7 @@ public partial class CoreConfigContextBuilder
     }
 
     /// <summary>
-    /// Why the profile name <paramref name="name" />, which found <paramref name="found" />, cannot be used, as PattNG
+    /// Why the profile name <paramref name="name" />, which found <paramref name="found" />, cannot be used, as v2block
     /// tells it, with the name trimmed: no profile has it, or several have it, of which one has to be renamed; null when
     /// it found the one profile.
     /// </summary>
@@ -72,7 +72,7 @@ public partial class CoreConfigContextBuilder
     /// Why a subscription cannot be saved with the previous profile <paramref name="prevProfile" /> and the next profile
     /// <paramref name="nextProfile" />, named as its editor names them, as a localized message: the first of the names that
     /// no profile has, or several have, as the chain it puts around each of its profiles finds them when it runs (N1,
-    /// PattNG SubEditViewModel); null when each finds its one profile or is blank.
+    /// v2block SubEditViewModel); null when each finds its one profile or is blank.
     /// </summary>
     public static async Task<string?> SubscriptionNamesProblemAsync(string? prevProfile, string? nextProfile)
     {
@@ -94,7 +94,7 @@ public partial class CoreConfigContextBuilder
     }
 
     /// <summary>
-    /// Why <paramref name="rule" /> cannot be saved with its target, as a localized message (N2, PattNG
+    /// Why <paramref name="rule" /> cannot be saved with its target, as a localized message (N2, v2block
     /// RoutingEditViewModel): its target names a profile, and the name has to find that one profile among those a rule can
     /// send to (<see cref="TakesAsRuleTarget" />), as at the start (<see cref="Build" />, which refuses the session for
     /// it); null when it does. Only what the start looks up is looked at: the target of an enabled rule that sends

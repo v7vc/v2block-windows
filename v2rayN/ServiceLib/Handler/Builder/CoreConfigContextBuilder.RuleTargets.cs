@@ -1,12 +1,12 @@
 namespace ServiceLib.Handler.Builder;
 
 /// <summary>
-/// PattN: the profile a routing rule sends to, which runs inside its subscription's previous/next chain as the main
-/// profile does (D1; PattNG CoreConfigContextBuilder.kt resolveOutbound). A chain that lost a hop it needs cannot carry
+/// v2block: the profile a routing rule sends to, which runs inside its subscription's previous/next chain as the main
+/// profile does (D1; v2block CoreConfigContextBuilder.kt resolveOutbound). A chain that lost a hop it needs cannot carry
 /// the rule, as any target that cannot be built; what resolving the target added to the context is taken back then, so
 /// that nothing outside the configuration reads a profile it never runs. A target that names no profile, a name several
-/// have, or a profile that cannot be built refuses the context, as PattNG refuses the session for it, rather than send the
-/// rule's traffic by the proxy, or by a profile it may not mean (E2; PattNG resolveRoutingOutbounds and
+/// have, or a profile that cannot be built refuses the context, as v2block refuses the session for it, rather than send the
+/// rule's traffic by the proxy, or by a profile it may not mean (E2; v2block resolveRoutingOutbounds and
 /// CoreConfigManager.unbuiltRoutingTarget); where rule targets do not refuse it (<see cref="RefusesRuleTarget" />), the rule
 /// goes to the proxy, as upstream's does.
 /// </summary>
@@ -15,10 +15,10 @@ public partial class CoreConfigContextBuilder
     /// <summary>
     /// Whether the target of <paramref name="rule" /> refuses the context of <paramref name="node" /> when it names no
     /// profile, a name several have, or a profile that cannot be built (E2). It does where <paramref name="refuseRuleTargets" />
-    /// (not for a latency test, which measures the profile alone and drops the rules, PattNG getV2rayConfig4Speedtest), but
+    /// (not for a latency test, which measures the profile alone and drops the rules, v2block getV2rayConfig4Speedtest), but
     /// not in front of a core that carries the rules behind it (<paramref name="rulesCarriedBehind" />), whose own context
     /// is refused for them and which takes the rules this core cannot build; not for a custom configuration, which runs as
-    /// it is written and routes by none of the rules (PattNG getV2rayConfig); and not for a rule of the DNS alone, which
+    /// it is written and routes by none of the rules (v2block getV2rayConfig); and not for a rule of the DNS alone, which
     /// sends no traffic to its target.
     /// </summary>
     private static bool RefusesRuleTarget(ProfileItem node, RulesItem rule, bool rulesCarriedBehind, bool refuseRuleTargets)
@@ -41,7 +41,7 @@ public partial class CoreConfigContextBuilder
 
     /// <summary>
     /// Whether <paramref name="profile" /> can be what a routing rule sends to: any profile but a custom configuration, which
-    /// is no outbound (PattNG takesAsRoutingTarget). A name that only a custom configuration has names no profile here.
+    /// is no outbound (v2block takesAsRoutingTarget). A name that only a custom configuration has names no profile here.
     /// </summary>
     public static bool TakesAsRuleTarget(ProfileItem profile)
     {

@@ -1,8 +1,8 @@
 namespace ServiceLib.Common;
 
-// PattN: fork-only file, the preset fields of PattNG's editors (finalMask, cipherSuites, dialMode).
+// v2block: fork-only file, the preset fields of v2block's editors (finalMask, cipherSuites, dialMode).
 
-/// <summary>How the text of a preset field is matched to its presets (PattNG FieldPresets.Match).</summary>
+/// <summary>How the text of a preset field is matched to its presets (v2block FieldPresets.Match).</summary>
 public enum EPresetMatch
 {
     /// <summary>JSON, such as a finalMask: a field holds one in whatever spacing or key order it is written.</summary>
@@ -23,7 +23,7 @@ public enum EPresetMatch
 }
 
 /// <summary>
-/// PattN: the ready-made values a field offers to pick from (PattNG ui/server/FieldPresets.kt, and the names
+/// v2block: the ready-made values a field offers to pick from (v2block ui/server/FieldPresets.kt, and the names
 /// PresetFields.kt shows), each given as the text a pick puts in the field, and how the field's text is matched to them.
 /// A pick only fills the field in: what the field holds afterwards, edited or not, is what is saved. Matching parses
 /// JSON, so the fields match off the UI thread.
@@ -39,7 +39,7 @@ public sealed class FieldPresets
     /// </summary>
     public const int Default = -2;
 
-    /// <summary>JSON is read as PattN reads a finalMask (JsonUtils.ParseJson): comments are skipped.</summary>
+    /// <summary>JSON is read as v2block reads a finalMask (JsonUtils.ParseJson): comments are skipped.</summary>
     private static readonly JsonDocumentOptions _jsonOptions = new()
     {
         CommentHandling = JsonCommentHandling.Skip
@@ -175,7 +175,7 @@ public sealed class FieldPresets
     /// <summary>
     /// <paramref name="text" /> read as JSON, or null when it is not JSON. What is being typed is often not JSON yet, so
     /// nothing is logged for it. Text that holds a lone UTF-16 surrogate is not read either, as it is or escaped: it is
-    /// a value of the user's own, as PattNG's match takes whatever Gson cannot read, never an error.
+    /// a value of the user's own, as v2block's match takes whatever Gson cannot read, never an error.
     /// </summary>
     private static JsonKey? JsonKeyOf(string text)
     {
@@ -184,7 +184,7 @@ public sealed class FieldPresets
             using var document = JsonDocument.Parse(text, _jsonOptions);
             return new JsonKey(NodeOf(document.RootElement));
         }
-        // PattN: JsonDocument throws ArgumentException for a lone surrogate written as it is (no UTF-8 holds it), and
+        // v2block: JsonDocument throws ArgumentException for a lone surrogate written as it is (no UTF-8 holds it), and
         // reading an escaped one out of a name or a string throws InvalidOperationException.
         catch (Exception e) when (e is JsonException or ArgumentException or InvalidOperationException)
         {
@@ -194,7 +194,7 @@ public sealed class FieldPresets
 
     /// <summary>
     /// <paramref name="element" /> as a node JsonNode.DeepEquals compares whatever the order of an object's keys. A key
-    /// written twice keeps its last value, as PattNG's Gson and Xray read it; a JsonNode parsed from such text throws on
+    /// written twice keeps its last value, as v2block's Gson and Xray read it; a JsonNode parsed from such text throws on
     /// the comparison instead. Names and strings are read out here, so that an escape that cannot be read throws inside
     /// <see cref="JsonKeyOf" /> and never in the comparison.
     /// </summary>

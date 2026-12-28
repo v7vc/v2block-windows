@@ -3,7 +3,7 @@ using System.Globalization;
 namespace ServiceLib.Aether;
 
 /// <summary>
-/// The settings of the window that gets new WARP keys (PattNG core/AetherKeys.kt AetherKeysSettings). They are that
+/// The settings of the window that gets new WARP keys (v2block core/AetherKeys.kt AetherKeysSettings). They are that
 /// window's alone: no profile's settings reach them, and they reach no profile. Text is kept as written and read when a
 /// run is built. <see cref="Command" /> is blank unless it was edited by hand, and then it runs as written, see
 /// <see cref="AetherKeys.IsCustom" />.
@@ -13,7 +13,7 @@ public sealed record AetherKeysSettings
     public AetherKeyKind Kind { get; init; } = AetherKeyKind.AllKeys;
 
     /// <summary>
-    /// The API address, --api-address (PattNG's enrollAddress, the name its stored setting keeps); blank, the core's own:
+    /// The API address, --api-address (v2block's enrollAddress, the name its stored setting keeps); blank, the core's own:
     /// the address of the server name.
     /// </summary>
     public string EnrollAddress { get; init; } = string.Empty;
@@ -56,7 +56,7 @@ public sealed record AetherKeysSettings
     }
 }
 
-/// <summary>Why the settings of the WARP keys window cannot run (PattNG AetherKeys.Problem).</summary>
+/// <summary>Why the settings of the WARP keys window cannot run (v2block AetherKeys.Problem).</summary>
 public enum AetherKeysProblem
 {
     InvalidEnrollAddress,
@@ -70,7 +70,7 @@ public enum AetherKeysProblem
 }
 
 /// <summary>
-/// The run of the core that gets new WARP keys (PattNG core/AetherKeys.kt): its --register, which registers the keys
+/// The run of the core that gets new WARP keys (v2block core/AetherKeys.kt): its --register, which registers the keys
 /// asked for and ends without scanning or opening a tunnel, with where the calls to the WARP API go, whether they hide
 /// their server name with Encrypted Client Hello, and the cipher suites their TLS handshakes offer.
 /// </summary>
@@ -89,7 +89,7 @@ public static class AetherKeys
 
     /// <summary>
     /// What the API address, server name and host of the WARP keys window offer to pick, each of them blank, the core's
-    /// own, until one is picked or written (PattNG arrays.xml aether_api_name_options): the two names of the API, the one
+    /// own, until one is picked or written (v2block arrays.xml aether_api_name_options): the two names of the API, the one
     /// the core goes by first, then the other.
     /// </summary>
     public static IReadOnlyList<string> ApiNameOptions { get; } = [DefaultApiHost, FallbackApiHost];
@@ -282,7 +282,7 @@ public static class AetherKeys
     }
 
     /// <summary>
-    /// Kotlin's isBlank(), which PattNG checks the settings by, see <see cref="KotlinText" />. A null reads as empty
+    /// Kotlin's isBlank(), which v2block checks the settings by, see <see cref="KotlinText" />. A null reads as empty
     /// text.
     /// </summary>
     internal static bool IsBlank(string? text)
@@ -290,7 +290,7 @@ public static class AetherKeys
         return KotlinText.IsBlank(text);
     }
 
-    /// <summary>Kotlin's trim(), which PattNG reads the settings by; see <see cref="IsBlank" />. A null reads as empty text.</summary>
+    /// <summary>Kotlin's trim(), which v2block reads the settings by; see <see cref="IsBlank" />. A null reads as empty text.</summary>
     internal static string Trim(string? text)
     {
         return KotlinText.TrimOrNull(text) ?? string.Empty;
