@@ -1104,9 +1104,6 @@
   <data name="TbSettingsTunStrictRoute" xml:space="preserve">
     <value>مسیریابی سخت‌گیرانه</value>
   </data>
-  <data name="TbSettingsTunStack" xml:space="preserve">
-    <value>پشته شبکه</value>
-  </data>
   <data name="TbSettingsTunDnsMode" xml:space="preserve">
     <value>حالت DNS</value>
   </data>
@@ -1132,7 +1129,7 @@
     <value>پسورد obfs</value>
   </data>
   <data name="TbRuleMatchingTips" xml:space="preserve">
-    <value>(Domain or IP or ProcName) and Port and Protocol and InboundTag =&gt; OutboundTag</value>
+    <value>دامنه + IP + نام پروسه + پورت + پروتکل + تگ ورودی =&gt; خروجی</value>
   </data>
   <data name="TbAutoScrollToEnd" xml:space="preserve">
     <value>خودکار ScrollToEnd</value>
@@ -1851,6 +1848,9 @@ The "Get Certificate" action may fail if a self-signed certificate is used or if
   <data name="MsgInsecureConfiguration" xml:space="preserve">
     <value>پیکربندی ناامن شناسایی شد: AllowInsecure فعال است اما هیچ گواهی‌ای ارائه نشده است. این ممکن است منجر به حمله‌ی MITM شود.</value>
   </data>
+  <data name="MsgInsecureXrayNode" xml:space="preserve">
+    <value>پیکربندی ناامن شناسایی شد: اتصال VLESS به یک آدرس عمومی از TLS، REALITY یا رمزگذاری استفاده نمی‌کند.</value>
+  </data>
   <data name="TbHy2RealmUrl" xml:space="preserve">
     <value>آدرس Realm</value>
   </data>
@@ -2115,6 +2115,9 @@ The "Get Certificate" action may fail if a self-signed certificate is used or if
   <data name="TbAetherMasqueSni" xml:space="preserve">
     <value>نام سرور MASQUE (SNI)</value>
   </data>
+  <data name="TbAetherMasqueSniHint" xml:space="preserve">
+    <value>یک نام، فهرستی جداشده با کاما، یا auto برای نام‌های خود Cloudflare؛ اسکن نامی را که پاسخ داد اول می‌گذارد</value>
+  </data>
   <data name="TbAetherFragment" xml:space="preserve">
     <value>تکه‌تکه کردن ClientHello</value>
   </data>
@@ -2181,6 +2184,18 @@ The "Get Certificate" action may fail if a self-signed certificate is used or if
   <data name="TbAetherFingerprint" xml:space="preserve">
     <value>اثرانگشت</value>
   </data>
+  <data name="TbAetherOpener" xml:space="preserve">
+    <value>بازکنندهٔ اتصال</value>
+  </data>
+  <data name="TbAetherOpenerAuto" xml:space="preserve">
+    <value>خودکار</value>
+  </data>
+  <data name="TbAetherOpenerOff" xml:space="preserve">
+    <value>خاموش</value>
+  </data>
+  <data name="TbAetherOpenerHint" xml:space="preserve">
+    <value>پیش از هر دست‌دهی HTTP/3 فرستاده می‌شود تا شبکه‌ای که جریان‌های UDP ناشناخته را قطع می‌کند، آن را مانند یک تماس عبور دهد</value>
+  </data>
   <data name="TbAetherIpVersion" xml:space="preserve">
     <value>نسخه IP</value>
   </data>
@@ -2220,6 +2235,15 @@ The "Get Certificate" action may fail if a self-signed certificate is used or if
   <data name="TbAetherPsiphonOnly" xml:space="preserve">
     <value>فقط سایفون</value>
   </data>
+  <data name="TbAetherHandshakeVia" xml:space="preserve">
+    <value>دست‌دهی از طریق سایفون</value>
+  </data>
+  <data name="TbAetherHandshakeViaOff" xml:space="preserve">
+    <value>خاموش</value>
+  </data>
+  <data name="TbAetherHandshakeViaHint" xml:space="preserve">
+    <value>سایفون در این کشور دست‌دهی HTTP/3 را انجام می‌دهد؛ سپس اتصال با سرعت کامل به خط شما منتقل می‌شود و خروجی WARP در همان کشور می‌ماند. سایفون آنجا باید به همان گره Cloudflare برسد که خط شما می‌رسد (از ایران، DE می‌رسد). اتصال بیشتر طول می‌کشد</value>
+  </data>
   <data name="TbAetherTor" xml:space="preserve">
     <value>تور (Tor)</value>
   </data>
@@ -2246,6 +2270,21 @@ The "Get Certificate" action may fail if a self-signed certificate is used or if
   </data>
   <data name="TbAetherPsiphonModeDirect" xml:space="preserve">
     <value>فقط مستقیم</value>
+  </data>
+  <data name="TbAetherPsiphonTactics" xml:space="preserve">
+    <value>تاکتیک‌های سایفون</value>
+  </data>
+  <data name="TbAetherPsiphonTacticsAuto" xml:space="preserve">
+    <value>خودکار</value>
+  </data>
+  <data name="TbAetherPsiphonTacticsOff" xml:space="preserve">
+    <value>خاموش</value>
+  </data>
+  <data name="TbAetherPsiphonTacticsOn" xml:space="preserve">
+    <value>روشن</value>
+  </data>
+  <data name="TbAetherPsiphonTacticsHint" xml:space="preserve">
+    <value>تنظیماتی که سایفون پیش از اتصال برای شبکه شما می‌گیرد. حالت خودکار آن‌ها را خاموش می‌گذارد، چون سایفون اینجا همیشه پشت پروکسی اجرا می‌شود</value>
   </data>
   <data name="TbAetherPsiphonCdnIps" xml:space="preserve">
     <value>آی‌پی‌های CDN</value>
@@ -2355,6 +2394,12 @@ The "Get Certificate" action may fail if a self-signed certificate is used or if
   <data name="TbAetherGoolPeerHint" xml:space="preserve">
     <value>خالی بگذارید تا نشانی‌ای که WARP می‌دهد استفاده شود</value>
   </data>
+  <data name="TbAetherNat64" xml:space="preserve">
+    <value>NAT64</value>
+  </data>
+  <data name="TbAetherNat64Hint" xml:space="preserve">
+    <value>نحوه رسیدن WireGuard به نشانی‌اش. پیش‌فرض: از طریق یک NAT64 عمومی در NL، GB، FI یا US که کشور خروجی تونل اجازه دهد، و کشور آن کشور خروجی می‌شود. off مستقیم وصل می‌شود؛ یا کشورها (NL,GB) یا پیشوندهای IPv6 /96 را بنویسید</value>
+  </data>
   <data name="TbAetherOtherSettings" xml:space="preserve">
     <value>تنظیمات دیگر</value>
   </data>
@@ -2404,7 +2449,7 @@ The "Get Certificate" action may fail if a self-signed certificate is used or if
     <value>کلید WARP لازم را ندارید؛ لطفاً اول آن را دریافت کنید</value>
   </data>
   <data name="MsgAetherInvalidMasqueSni" xml:space="preserve">
-    <value>نام سرور MASQUE (SNI) باید نام دامنه باشد، مانند chatgpt.com</value>
+    <value>نام سرور MASQUE (SNI) باید نام دامنه باشد، مانند chatgpt.com، یا فهرستی از آن‌ها جداشده با کاما، یا auto</value>
   </data>
   <data name="MsgAetherInvalidEndpoint" xml:space="preserve">
     <value>یک نشانی IP و پورت وارد کنید، یا نشانی را خالی بگذارید تا اسکن شود</value>
@@ -2423,6 +2468,9 @@ The "Get Certificate" action may fail if a self-signed certificate is used or if
   </data>
   <data name="MsgAetherInvalidExitLoc" xml:space="preserve">
     <value>کدهای دوحرفی کشور را با کاما جدا بنویسید، با ! در ابتدا برای رد کردن</value>
+  </data>
+  <data name="MsgAetherInvalidNat64" xml:space="preserve">
+    <value>NAT64 فقط off، کشورهای NL، GB، FI و US، یا پیشوندهای IPv6 /96 جداشده با کاما را می‌پذیرد</value>
   </data>
   <data name="MsgAetherInvalidEchDns" xml:space="preserve">
     <value>DNS برای ECH باید udp://IP، tcp://IP یا نشانی https:// یک سرور DNS-over-HTTPS باشد</value>
@@ -2693,5 +2741,86 @@ The "Get Certificate" action may fail if a self-signed certificate is used or if
   </data>
   <data name="MsgCheckUpdateViaGitRefsFailed" xml:space="preserve">
     <value>git references برای {0} در دسترس نیست</value>
+  </data>
+  <data name="TbFinalOutboundTag" xml:space="preserve">
+    <value>خروجی نهایی</value>
+  </data>
+  <data name="RoutingRuleCatchAllNotAllowed" xml:space="preserve">
+    <value>قانون بدون هیچ شرطی مجاز نیست. به‌جای آن، این خروجی را به‌عنوان خروجی نهایی تنظیم کنید.</value>
+  </data>
+  <data name="RoutingRuleCatchAllMigrated" xml:space="preserve">
+    <value>قانونی که همه‌ی ترافیک را شامل می‌شد به خروجی نهایی تبدیل شد.</value>
+  </data>
+  <data name="MsgFinalOutboundNodeNotFound" xml:space="preserve">
+    <value>نود خروجی نهایی {0} پیدا نشد. فقط از نود پروکسی استفاده می‌شود.</value>
+  </data>
+  <data name="MsgFinalOutboundNodeWarning" xml:space="preserve">
+    <value>هشدار نود خروجی نهایی {0}: {1}</value>
+  </data>
+  <data name="MsgFinalOutboundNodeError" xml:space="preserve">
+    <value>خطای نود خروجی نهایی {0}: {1}. فقط از نود پروکسی استفاده می‌شود.</value>
+  </data>
+  <data name="LvSubscriptionWorkflow" xml:space="preserve">
+    <value>گردش‌کار به‌روزرسانی اشتراک</value>
+  </data>
+  <data name="LvSubscriptionWorkflowUpdateWithProxy" xml:space="preserve">
+    <value>به‌روزرسانی با پروکسی</value>
+  </data>
+  <data name="LvSubscriptionWorkflowAutoTest" xml:space="preserve">
+    <value>آزمایش تأخیر واقعی پس از به‌روزرسانی</value>
+  </data>
+  <data name="LvSubscriptionWorkflowAutoRemoveInvalid" xml:space="preserve">
+    <value>حذف موارد نامعتبر</value>
+  </data>
+  <data name="LvSubscriptionWorkflowAutoSort" xml:space="preserve">
+    <value>مرتب‌سازی بر اساس تأخیر</value>
+  </data>
+  <data name="LvSubscriptionWorkflowRun" xml:space="preserve">
+    <value>اجرای گردش‌کار</value>
+  </data>
+  <data name="LvSubscriptionWorkflowRunTips" xml:space="preserve">
+    <value>گردش‌کار در پس‌زمینه در حال اجراست، لطفاً صبور باشید</value>
+  </data>
+  <data name="LvSubscriptionWorkflowCompleted" xml:space="preserve">
+    <value>گردش‌کار به پایان رسید</value>
+  </data>
+  <data name="LvSubscriptionWorkflowSelectNone" xml:space="preserve">
+    <value>لطفاً یک اشتراک انتخاب کنید</value>
+  </data>
+  <data name="LvSubscriptionWorkflowNoSubscriptions" xml:space="preserve">
+    <value>هیچ اشتراک فعالی وجود ندارد</value>
+  </data>
+  <data name="menuRemoveInsecureServer" xml:space="preserve">
+    <value>حذف پیکربندی‌های ناامن</value>
+  </data>
+  <data name="MsgRemoveInsecureServerResult" xml:space="preserve">
+    <value>{0} پیکربندی ناامن حذف شد</value>
+  </data>
+  <data name="TbRuleConditionHeader" xml:space="preserve">
+    <value>شرط‌های تطابق (AND)</value>
+  </data>
+  <data name="TbRuleFieldDomain" xml:space="preserve">
+    <value>دامنه</value>
+  </data>
+  <data name="TbRuleFieldIp" xml:space="preserve">
+    <value>IP</value>
+  </data>
+  <data name="TbRuleFieldPort" xml:space="preserve">
+    <value>پورت</value>
+  </data>
+  <data name="TbRuleFieldNetwork" xml:space="preserve">
+    <value>شبکه</value>
+  </data>
+  <data name="TbRuleFieldProtocol" xml:space="preserve">
+    <value>پروتکل</value>
+  </data>
+  <data name="TbRuleFieldInboundTag" xml:space="preserve">
+    <value>تگ ورودی</value>
+  </data>
+  <data name="TbRuleFieldProcess" xml:space="preserve">
+    <value>پروسه</value>
+  </data>
+  <data name="TbRuleFieldOutboundTag" xml:space="preserve">
+    <value>تگ خروجی</value>
   </data>
 </root>

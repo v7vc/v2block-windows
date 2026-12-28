@@ -4,6 +4,7 @@ public class ProfileItem
 {
     private ProtocolExtraItem? _protocolExtraCache;
     private TransportExtraItem? _transportExtraCache;
+    private MuxExtraItem? _muxExtraCache;
 
     public ProfileItem()
     {
@@ -39,7 +40,7 @@ public class ProfileItem
                 > 1 => $"***{arrAddr.Last()}",
                 _ => Address
             };
-            // PattN: an Aether profile is named by its tunnel from the outside in, as PattNG's list names it, and by the
+            // v2block: an Aether profile is named by its tunnel from the outside in, as v2block's list names it, and by the
             // endpoint it is pinned to, if any; one that scans has none. The path is the same on every listen port, so
             // the default one stands in for the setting.
             if (ConfigType == EConfigType.Aether)
@@ -59,7 +60,7 @@ public class ProfileItem
     }
 
     /// <summary>
-    /// PattN: the TLS curvePreferences the outbound offers (PattNG CoreOutboundBuilder.curvePreferenceNames): split on ',',
+    /// v2block: the TLS curvePreferences the outbound offers (v2block CoreOutboundBuilder.curvePreferenceNames): split on ',',
     /// each name trimmed, empty ones skipped; null when there are none.
     /// </summary>
     public List<string>? GetCurvePreferences()
@@ -78,7 +79,7 @@ public class ProfileItem
     }
 
     /// <summary>
-    /// PattN: the Xray outbound targetStrategy chosen for this profile, or null when it is blank or
+    /// v2block: the Xray outbound targetStrategy chosen for this profile, or null when it is blank or
     /// AsIs (Xray's default), so that such a profile stores nothing and its outbound carries no field.
     /// </summary>
     public string? GetTargetStrategy()
@@ -99,7 +100,7 @@ public class ProfileItem
             return true;
         }
 
-        // PattN: an Aether profile needs no endpoint of its own (PattNG LauncherManager): its core finds one, and the
+        // v2block: an Aether profile needs no endpoint of its own (v2block LauncherManager): its core finds one, and the
         // outbound built for it points at that core
         if (ConfigType == EConfigType.Aether)
         {
@@ -181,6 +182,17 @@ public class ProfileItem
         TransportExtra = JsonUtils.Serialize(transportExtra, false);
     }
 
+    public MuxExtraItem GetMuxExtra()
+    {
+        return _muxExtraCache ??= JsonUtils.Deserialize<MuxExtraItem>(MuxExtra) ?? new MuxExtraItem();
+    }
+
+    public void SetMuxExtra(MuxExtraItem muxExtra)
+    {
+        _muxExtraCache = muxExtra;
+        MuxExtra = JsonUtils.Serialize(muxExtra, false);
+    }
+
     public bool GetAllowInsecure()
     {
         return AllowInsecure == Global.StringTrue;
@@ -220,14 +232,14 @@ public class ProfileItem
     public string Alpn { get; set; } = string.Empty;
     public string CipherSuites { get; set; } = string.Empty;
 
-    // PattN: TLS curvePreferences, the names joined by ',' as Alpn's are, and enableSessionResumption, after cipherSuites
+    // v2block: TLS curvePreferences, the names joined by ',' as Alpn's are, and enableSessionResumption, after cipherSuites
     public string CurvePreferences { get; set; } = string.Empty;
 
     public bool EnableSessionResumption { get; set; }
 
     public string DialMode { get; set; } = string.Empty;
 
-    // PattN: sockopt.tcpUserTimeout in milliseconds, after dialMode; null when unset (TcpUserTimeoutRule)
+    // v2block: sockopt.tcpUserTimeout in milliseconds, after dialMode; null when unset (TcpUserTimeoutRule)
     public int? TcpUserTimeout { get; set; }
 
     public string TargetStrategy { get; set; } = string.Empty;
@@ -240,6 +252,7 @@ public class ProfileItem
     [Obsolete("Use TransportExtra.XhttpExtra instead.")]
     public string Extra { get; set; }
 
+    [Obsolete("Use MuxExtraItem.Xray(/SingBox).Enabled instead.")]
     public bool? MuxEnabled { get; set; }
     public string Cert { get; set; }
     public string CertSha { get; set; }
@@ -250,6 +263,7 @@ public class ProfileItem
 
     public string ProtoExtra { get; set; }
     public string TransportExtra { get; set; }
+    public string MuxExtra { get; set; }
 
     [Obsolete("Use ProtocolExtraItem.Ports instead.")]
     public string Ports { get; set; }

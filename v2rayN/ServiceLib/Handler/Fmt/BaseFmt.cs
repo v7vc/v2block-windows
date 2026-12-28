@@ -4,7 +4,7 @@ public class BaseFmt
 {
     private static string UrlEncodeSafe(string? value) => Utils.UrlEncode(value ?? string.Empty);
 
-    // PattN: JSON options such as echOutbound travel in share links on one line and are stored
+    // v2block: JSON options such as echOutbound travel in share links on one line and are stored
     // indented, as fm is; text that is not JSON is kept as it is
     protected static string ToShareJson(string json)
     {
@@ -81,7 +81,7 @@ public class BaseFmt
             {
                 dicQuery.Add("cs", Utils.UrlEncode(item.CipherSuites));
             }
-            // PattN: curvePreferences (cp), as the profile holds them, and enableSessionResumption (esr) when on
+            // v2block: curvePreferences (cp), as the profile holds them, and enableSessionResumption (esr) when on
             if (item.CurvePreferences.IsNotEmpty())
             {
                 dicQuery.Add("cp", Utils.UrlEncode(item.CurvePreferences));
@@ -120,7 +120,7 @@ public class BaseFmt
         {
             dicQuery.Add("dialMode", Utils.UrlEncode(item.DialMode));
         }
-        // PattN: tcpUserTimeout (tut), only where the outbound connects over TCP (TcpUserTimeoutRule)
+        // v2block: tcpUserTimeout (tut), only where the outbound connects over TCP (TcpUserTimeoutRule)
         if (TcpUserTimeoutRule.ValueOf(item) is { } tcpUserTimeout)
         {
             dicQuery.Add("tut", tcpUserTimeout.ToString());

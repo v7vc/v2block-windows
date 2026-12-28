@@ -20,7 +20,7 @@ public class CoreBasicItem
 
     public bool EnableCacheFile4Sbox { get; set; } = true;
 
-    // PattN: the loopback port every Aether core listens on (the three after it are the core's as well); read it
+    // v2block: the loopback port every Aether core listens on (the three after it are the core's as well); read it
     // through AetherPorts.ListenPortOf, which gives the default for a value that is no such port
     public int? AetherListenPort { get; set; }
 }
@@ -31,7 +31,7 @@ public class InItem
     public string Protocol { get; set; }
     public bool UdpEnabled { get; set; }
     public bool SniffingEnabled { get; set; } = true;
-    // PattN: quic sniffing is on by default
+    // v2block: quic sniffing is on by default
     public List<string>? DestOverride { get; set; } = ["http", "tls", "quic"];
     public bool RouteOnly { get; set; }
     public bool AllowLANConn { get; set; }
@@ -73,6 +73,7 @@ public class GUIItem
 
     [Obsolete("Use RoutingBasicItem instead.")]
     public int AutoUpdateInterval { get; set; }
+
     public bool EnableHWA { get; set; } = false;
     public bool EnableLog { get; set; } = true;
     public string? RootCertProvider { get; set; }
@@ -92,7 +93,7 @@ public class UIItem
     public int MainGirdHeight2 { get; set; }
     public EGirdOrientation MainGirdOrientation { get; set; } = EGirdOrientation.Vertical;
     public string? ColorPrimaryName { get; set; }
-    public string? CurrentTheme { get; set; } = "Dark";
+    public string? CurrentTheme { get; set; }
     public string CurrentLanguage { get; set; }
     public string CurrentFontFamily { get; set; }
     public int CurrentFontSize { get; set; }
@@ -141,17 +142,20 @@ public class TunModeItem
     public bool EnableTun { get; set; }
     public bool AutoRoute { get; set; } = true;
     public bool StrictRoute { get; set; } = true;
-    public string Stack { get; set; }
+    // v2block: unset, the TUN follows the inbound's Route Only, as it did before it had a switch of its own
+    public bool? XrayRouteOnly { get; set; }
     public int Mtu { get; set; }
-    // PattN: on by default; a saved config holds the value, so existing installs keep theirs
+    // v2block: on by default; a saved config holds the value, so existing installs keep theirs
     public bool EnableIPv6Address { get; set; } = true;
     public string IcmpRouting { get; set; }
-    // PattN: default to Xray's native TUN inbound; sing-box legacy protect is opt-in
+    // v2block: default to Xray's native TUN inbound; sing-box legacy protect is opt-in
     public bool EnableLegacyProtect { get; set; }
+    public bool AutoSystemDnsToGateway { get; set; } = true;
     public string? DnsMode { get; set; }
     public List<string>? RouteExcludeAddress { get; set; }
     public string IPv4Address { get; set; }
     public string IPv6Address { get; set; }
+    public bool EnableBridge { get; set; }
 }
 
 public class SpeedTestItem
@@ -170,7 +174,6 @@ public class RoutingBasicItem
 {
     public string DomainStrategy { get; set; }
     public string DomainStrategy4Singbox { get; set; }
-    public string RoutingIndexId { get; set; }
     public string? GeoSourceUrl { get; set; }
     public string? SrsSourceUrl { get; set; }
     public string? RouteRulesTemplateSourceUrl { get; set; }
@@ -184,17 +187,21 @@ public class ColumnItem
     public int Index { get; set; }
 }
 
-public class Mux4RayItem
+public class Mux4RayUIItem
 {
-    public int? Concurrency { get; set; }
-    public int? XudpConcurrency { get; set; }
+    public int? MaxInnerConns { get; set; }
+    public int? XudpMaxInnerConns { get; set; }
     public string? XudpProxyUDP443 { get; set; }
+    public int? MaxReuseTimes { get; set; }
+    public int? XudpMaxReuseTimes { get; set; }
 }
 
-public class Mux4SboxItem
+public class Mux4SboxUIItem
 {
-    public string Protocol { get; set; }
-    public int MaxConnections { get; set; }
+    public string? Protocol { get; set; }
+    public int? MaxConnections { get; set; }
+    public int? MinStreams { get; set; }
+    public int? MaxStreams { get; set; }
     public bool? Padding { get; set; }
 }
 
@@ -293,4 +300,17 @@ public class HappyEyeballs4RayItem
     public bool? PrioritizeIPv6 { get; set; }
     public int? Interleave { get; set; }
     public int? MaxConcurrentTry { get; set; }
+}
+
+public class SubscriptionWorkflowItem
+{
+    public List<string>? SubIds { get; set; }
+
+    public bool UseProxy { get; set; } = true;
+
+    public bool AutoTestAfterUpdateSubscription { get; set; } = true;
+
+    public bool AutoRemoveInvalidAfterTest { get; set; } = true;
+
+    public bool AutoSortAfterTest { get; set; } = true;
 }

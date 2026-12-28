@@ -20,7 +20,7 @@ public class FmtHandler
                 EConfigType.WireGuard => WireguardFmt.ToUri(item),
                 EConfigType.Anytls => AnytlsFmt.ToUri(item),
                 EConfigType.Naive => NaiveFmt.ToUri(item),
-                // PattN: the fork's Aether profiles, as PattNG shares them
+                // v2block: the fork's Aether profiles, as v2block shares them
                 EConfigType.Aether => AetherFmt.ToUri(item),
                 _ => null,
             };
@@ -97,7 +97,7 @@ public class FmtHandler
             {
                 return NaiveFmt.Resolve(str, out msg);
             }
-            // PattN: the links of Aether profiles, PattNG's among them
+            // v2block: the links of Aether profiles, v2block's among them
             else if (str.StartsWith(Global.ProtocolShares[EConfigType.Aether]))
             {
                 return AetherFmt.Resolve(str, out msg);

@@ -180,10 +180,10 @@ public class SemanticVersion : IEquatable<SemanticVersion>, IComparable
 
     private static int ComparePreRelease(string? left, string? right)
     {
-        // PattN: "-P<n>" marks a PattN revision on top of the upstream version, not a semver pre-release,
+        // v2block: "-P<n>" marks a v2block revision on top of the upstream version, not a semver pre-release,
         // so it ranks above the bare version (and above any real pre-release) and compares numerically
-        var leftRevision = GetPattNRevision(left);
-        var rightRevision = GetPattNRevision(right);
+        var leftRevision = Getv2blockRevision(left);
+        var rightRevision = Getv2blockRevision(right);
         if (leftRevision.HasValue || rightRevision.HasValue)
         {
             if (leftRevision.HasValue && rightRevision.HasValue)
@@ -240,7 +240,7 @@ public class SemanticVersion : IEquatable<SemanticVersion>, IComparable
         }
     }
 
-    private static int? GetPattNRevision(string? prerelease)
+    private static int? Getv2blockRevision(string? prerelease)
     {
         if (prerelease is { Length: > 1 }
             && prerelease[0] == 'P'

@@ -32,7 +32,7 @@ public class InnerFmt : BaseFmt
                     // Unsupported, also to avoid possible sources of attacks, skip it
                     continue;
                 }
-                // PattN: an Aether profile travels as an aether:// link only, which carries neither the exit-node, the
+                // v2block: an Aether profile travels as an aether:// link only, which carries neither the exit-node, the
                 // name of a profile of the device that shared it, nor a command of its own, which would run as written
                 if (profileItem.ConfigType == EConfigType.Aether)
                 {
@@ -110,7 +110,7 @@ public class InnerFmt : BaseFmt
             {
                 continue;
             }
-            // PattN: an Aether profile is shared as an aether:// link only (see Resolve)
+            // v2block: an Aether profile is shared as an aether:// link only (see Resolve)
             if (item.ConfigType == EConfigType.Aether)
             {
                 continue;
@@ -172,8 +172,6 @@ public class InnerFmt : BaseFmt
             return null;
         }
         // flatten
-        // move jsonObj.ProtoExtraObj to jsonObj.ProtoExtra (string)
-        // move jsonObj.TransportExtraObj to jsonObj.TransportExtra (string)
         if (jsonObj.TryGetPropertyValue("ProtoExtraObj", out var protoExtraNode)
             && protoExtraNode is JsonObject protoExtraObj)
         {
@@ -186,6 +184,12 @@ public class InnerFmt : BaseFmt
             jsonObj["TransportExtra"] = JsonUtils.Serialize(transportExtraObj, false);
             jsonObj.Remove("TransportExtraObj");
         }
+        if (jsonObj.TryGetPropertyValue("MuxExtraObj", out var muxExtraNode)
+            && muxExtraNode is JsonObject muxExtraObj)
+        {
+            jsonObj["MuxExtra"] = JsonUtils.Serialize(muxExtraObj, false);
+            jsonObj.Remove("MuxExtraObj");
+        }
         var customOutboundFilePath = string.Empty;
         if (jsonObj.TryGetPropertyValue("CustomOutboundObj", out var customOutboundNode)
             && customOutboundNode is JsonObject or JsonArray)
@@ -194,7 +198,7 @@ public class InnerFmt : BaseFmt
             customOutboundFilePath = WriteAllText(customOutboundContent);
             jsonObj.Remove("CustomOutboundObj");
         }
-        // PattN: targetStrategy is a local choice and never travels in share links
+        // v2block: targetStrategy is a local choice and never travels in share links
         jsonObj.Remove(nameof(ProfileItem.TargetStrategy));
         var profileItem = JsonUtils.Deserialize<ProfileItem>(JsonUtils.Serialize(jsonObj, false));
         if (profileItem is null)
@@ -279,10 +283,19 @@ public class InnerFmt : BaseFmt
             jsonObj["TransportExtraObj"] = transportExtraObj;
             jsonObj.Remove("TransportExtra");
         }
+        if (jsonObj.TryGetPropertyValue("MuxExtra", out var muxExtraNode)
+            && muxExtraNode is JsonValue muxExtraValue
+            && muxExtraValue.TryGetValue<string>(out var muxExtraStr)
+            && !muxExtraStr.IsNullOrEmpty()
+            && JsonUtils.ParseJson(muxExtraStr) is JsonObject muxExtraObj)
+        {
+            jsonObj["MuxExtraObj"] = muxExtraObj;
+            jsonObj.Remove("MuxExtra");
+        }
         // remove subid and isSub
         jsonObj.Remove("Subid");
         jsonObj.Remove("IsSub");
-        // PattN: targetStrategy is a local choice and never travels in share links
+        // v2block: targetStrategy is a local choice and never travels in share links
         jsonObj.Remove(nameof(ProfileItem.TargetStrategy));
         // Remove empty properties to reduce the length of the exported string
         RemoveEmptyJson(jsonObj);

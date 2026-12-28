@@ -40,7 +40,7 @@ public class VmessQRCode
 
     public string cs { get; set; } = string.Empty;
 
-    // PattN: curvePreferences as the profile holds them, and enableSessionResumption, "1" when on
+    // v2block: curvePreferences as the profile holds them, and enableSessionResumption, "1" when on
     public string cp { get; set; } = string.Empty;
 
     public string esr { get; set; } = string.Empty;
@@ -53,6 +53,6 @@ public class VmessQRCode
 
     public string dialMode { get; set; } = string.Empty;
 
-    // PattN: tcpUserTimeout in milliseconds, written where it counts (TcpUserTimeoutRule), blank otherwise
+    // v2block: tcpUserTimeout in milliseconds, written where it counts (TcpUserTimeoutRule), blank otherwise
     public string tut { get; set; } = string.Empty;
 }

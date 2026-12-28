@@ -221,27 +221,28 @@ public class Hysteria2Fmt : BaseFmt
         {
             dicQuery.Add("insecure", "1");
         }
-        if (!item.CertSha.IsNullOrEmpty()
-            && !item.CertSha.Contains(','))
+
+        var sha = item.CertSha?
+            .Split(',', StringSplitOptions.RemoveEmptyEntries)
+            .FirstOrDefault();
+        var pinSha256 = !sha.IsNullOrEmpty()
+            ? sha
+            : (!item.Cert.IsNullOrEmpty() ? CertPemManager.GetLeafCertSha256Thumbprint(item.Cert) : null);
+        if (!pinSha256.IsNullOrEmpty())
         {
-            var sha = item.CertSha;
-            dicQuery.Add("pinSHA256", Utils.UrlEncode(sha));
+            dicQuery.Add("pinSHA256", Utils.UrlEncode(pinSha256));
         }
-        else if (!item.Cert.IsNullOrEmpty()
-            && CertPemManager.GetLeafCertSha256Thumbprint(item.Cert) is { Length: > 0 } thumbprint)
-        {
-            dicQuery.Add("pinSHA256", Utils.UrlEncode(thumbprint));
-        }
+
         if (!item.EchConfigList.IsNullOrEmpty())
         {
             dicQuery.Add("ech", Utils.UrlEncode(item.EchConfigList));
         }
-        // PattN: echOutbound goes with ech
+        // v2block: echOutbound goes with ech
         if (!item.EchOutbound.IsNullOrEmpty())
         {
             dicQuery.Add("echOutbound", Utils.UrlEncode(ToShareJson(item.EchOutbound)));
         }
-        // PattN: fm, which ResolveUriQuery reads back, as one line like in the other links (ToUriQuery)
+        // v2block: fm, which ResolveUriQuery reads back, as one line like in the other links (ToUriQuery)
         if (!item.Finalmask.IsNullOrEmpty())
         {
             dicQuery.Add("fm", Utils.UrlEncode(ToShareJson(item.Finalmask)));

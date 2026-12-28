@@ -18,22 +18,22 @@ public class CoreManager
     private Func<bool, string, Task>? _updateFunc;
     private const string _tag = "CoreHandler";
 
-    // PattN: loads and stops take turns with the stop that follows an Aether core exiting on its own (critique 15)
+    // v2block: loads and stops take turns with the stop that follows an Aether core exiting on its own (critique 15)
     private readonly AetherCoreTurns _turns = new();
     private bool _aetherSessionWatched;
 
     /// <summary>
-    /// PattN: called once the cores were stopped because the Aether core exited on its own, with what the user was told;
+    /// v2block: called once the cores were stopped because the Aether core exited on its own, with what the user was told;
     /// the WebAPI reflects it in its runtime state (critique 32).
     /// </summary>
     public Func<string, Task>? AetherCoresStopped { get; set; }
 
-    // PattN: the core whose configuration has the TUN, the main one (Xray's own TUN) or the pre one (sing-box's TUN in
+    // v2block: the core whose configuration has the TUN, the main one (Xray's own TUN) or the pre one (sing-box's TUN in
     // front of Xray); null while none runs
     private volatile ProcessService? _tunProcess;
 
     /// <summary>
-    /// PattN: whether a TUN of PattN runs now: the cores were loaded with one, and the core that holds it still runs. The
+    /// v2block: whether a TUN of v2block runs now: the cores were loaded with one, and the core that holds it still runs. The
     /// short-lived Xray of an Aether scan, key run or latency test then binds to the uplink (AetherUplinkBinding, D2).
     /// </summary>
     public bool IsTunRunning
@@ -52,12 +52,12 @@ public class CoreManager
         }
     }
 
-    // PattN: the interface the configuration of the running TUN names (AetherUplink.TunInterfaceOf); null when it names
+    // v2block: the interface the configuration of the running TUN names (AetherUplink.TunInterfaceOf); null when it names
     // none (sing-box's TUN on macOS) or no TUN runs
     private volatile string? _tunInterface;
 
     /// <summary>
-    /// PattN: the interface of the TUN that runs now as its configuration names it, which the uplink is looked for beside
+    /// v2block: the interface of the TUN that runs now as its configuration names it, which the uplink is looked for beside
     /// (AetherUplink.IsTun, D2-5): on macOS Xray numbers its utun at random, and another utun may be another VPN's. Null
     /// when no TUN runs, or its name is not known.
     /// </summary>
@@ -68,7 +68,7 @@ public class CoreManager
         _config = config;
         _updateFunc = updateFunc;
 
-        // PattN: the Aether cores' output goes to the message view, and a session core that exits on its own takes
+        // v2block: the Aether cores' output goes to the message view, and a session core that exits on its own takes
         // Xray with it (design 2.6.4)
         AetherCoreManager.Instance.Relay = msg => UpdateFunc(false, msg);
         if (!_aetherSessionWatched)
@@ -88,13 +88,13 @@ public class CoreManager
             }
         }
 
-        // PattN: the Psiphon server list shipped with this release goes over an older list in use (design 2.11); it is
+        // v2block: the Psiphon server list shipped with this release goes over an older list in use (design 2.11); it is
         // read from the program's own bin folder, which the copy above never refreshes (critique 27)
         await Task.Run(() => PsiphonServerList.InstallBundled(
             AetherPaths.BundledPsiphonServersFile, AetherPaths.BundledPsiphonServersStampFile, AetherPaths.ActivePsiphonServersFile));
 
-        // PattN: on Windows Xray runs from its copy p-xray-p.exe, kept equal to xray.exe: an update of the program, or a
-        // hand, may have replaced xray.exe since PattN last ran
+        // v2block: on Windows Xray runs from its copy p-xray-p.exe, kept equal to xray.exe: an update of the program, or a
+        // hand, may have replaced xray.exe since v2block last ran
         if (Utils.IsWindows() && CoreInfoManager.Instance.FindInstalledXray() is { } xrayExe)
         {
             string? copyFailure;
@@ -122,7 +122,7 @@ public class CoreManager
                     continue;
                 }
 
-                // PattN: the Aether core and the two helpers beside it, psiphon-tunnel-core and lyrebird
+                // v2block: the Aether core and the two helpers beside it, psiphon-tunnel-core and lyrebird
                 if (it.CoreType == ECoreType.aether)
                 {
                     await AetherBinaries.SetExecutableAsync(AetherBinaries.Folder);
@@ -151,7 +151,7 @@ public class CoreManager
             return;
         }
 
-        // PattN: one load or stop at a time, with the stop that follows an Aether core exiting on its own (critique 15)
+        // v2block: one load or stop at a time, with the stop that follows an Aether core exiting on its own (critique 15)
         await _turns.RunAsync(async () =>
         {
             try
@@ -165,7 +165,7 @@ public class CoreManager
         });
     }
 
-    // PattN: LoadCore's own work, from inside a turn
+    // v2block: LoadCore's own work, from inside a turn
     private async Task LoadCoreInTurn(CoreConfigContext mainContext, CoreConfigContext? preContext)
     {
         var node = mainContext.Node;
@@ -176,7 +176,7 @@ public class CoreManager
             await UpdateFunc(true, result.Msg);
             return;
         }
-        // PattN: an Aether core that cannot run keeps the cores that run; a latency test's core gives up its port (design 2.6.4)
+        // v2block: an Aether core that cannot run keeps the cores that run; a latency test's core gives up its port (design 2.6.4)
         var aether = AetherLoadSteps(mainContext);
         if (await AetherCoreLoad.BeforeStopAsync(aether) is not { } generation)
         {
@@ -186,9 +186,9 @@ public class CoreManager
         await UpdateFunc(false, $"{node.GetSummary()}");
         await UpdateFunc(false, $"{Utils.GetRuntimeInfo()}");
         await UpdateFunc(false, string.Format(ResUI.StartService, DateTime.Now.ToString("yyyy/MM/dd HH:mm:ss")));
-        await CoreStopInTurn(); // PattN: in the turn of this load
+        await CoreStopInTurn(); // v2block: in the turn of this load
         await Task.Delay(100);
-        // PattN: nothing starts while a port the Aether core or Xray's inbound for it listens on is taken (D3)
+        // v2block: nothing starts while a port the Aether core or Xray's inbound for it listens on is taken (D3)
         if (!await AetherCoreLoad.BeforeXrayAsync(aether))
         {
             return;
@@ -204,13 +204,13 @@ public class CoreManager
         {
             return;
         }
-        // PattN: Xray's own TUN runs with the main core (IsTunRunning), on the interface its configuration names (TunInterface)
+        // v2block: Xray's own TUN runs with the main core (IsTunRunning), on the interface its configuration names (TunInterface)
         if (mainContext.IsTunEnabled)
         {
             _tunInterface = AetherUplink.TunInterfaceOf(result.Data?.ToString());
             _tunProcess = _processService;
         }
-        // PattN: the Aether core starts once Xray listens, and one that does not start stops Xray with it (design 2.6.4)
+        // v2block: the Aether core starts once Xray listens, and one that does not start stops Xray with it (design 2.6.4)
         if (await AetherCoreLoad.AfterXrayAsync(aether, generation) == AetherCoreLoadOutcome.AetherFailed)
         {
             return;
@@ -224,7 +224,7 @@ public class CoreManager
             // must not treat this as a successful TUN startup.
             return;
         }
-        // PattN: sing-box's TUN in front of Xray runs with the pre core (IsTunRunning), which names its interface on macOS
+        // v2block: sing-box's TUN in front of Xray runs with the pre core (IsTunRunning), which names its interface on macOS
         // itself (TunInterface)
         if (preContext?.IsTunEnabled == true)
         {
@@ -269,9 +269,9 @@ public class CoreManager
 
         var fileName = string.Format(Global.CoreSpeedtestConfigFileName, Utils.GetGuid(false));
         var configPath = Utils.GetBinConfigPath(fileName);
-        // PattN: a test drops the routing rules, so their targets never refuse it, nor log that they would (E2)
+        // v2block: a test drops the routing rules, so their targets never refuse it, nor log that they would (E2)
         var (context, validatorResult) = await CoreConfigContextBuilder.Build(_config, node, refuseRuleTargets: false);
-        // PattN: a profile whose subscription names a previous or next profile that no profile has, or several have, is
+        // v2block: a profile whose subscription names a previous or next profile that no profile has, or several have, is
         // not tested, as its session is refused (N1): the context, which has no chain then, would measure it without that
         // hop. The Aether tester takes such a profile before (AetherTestCandidates); this holds when the names change
         // while the run goes on.
@@ -293,7 +293,7 @@ public class CoreManager
 
     public async Task CoreStop()
     {
-        // PattN: in its turn, as a new generation of the cores (critique 15)
+        // v2block: in its turn, as a new generation of the cores (critique 15)
         await _turns.RunAsync(async () =>
         {
             _turns.NewGeneration();
@@ -301,15 +301,15 @@ public class CoreManager
         });
     }
 
-    // PattN: CoreStop's own work, from inside a turn
+    // v2block: CoreStop's own work, from inside a turn
     private async Task CoreStopInTurn()
     {
-        // PattN: no TUN runs from here on (IsTunRunning, TunInterface)
+        // v2block: no TUN runs from here on (IsTunRunning, TunInterface)
         _tunProcess = null;
         _tunInterface = null;
         try
         {
-            // PattN: the Aether session first, so that a reload's old core ends before Xray restarts (PattNG)
+            // v2block: the Aether session first, so that a reload's old core ends before Xray restarts (v2block)
             await AetherCoreManager.Instance.StopSessionAsync();
 
             if (_linuxSudo)
@@ -484,7 +484,7 @@ public class CoreManager
 
     private async Task<ProcessService?> RunProcess(CoreInfo? coreInfo, string configPath, bool displayLog, bool mayNeedSudo, bool isTunLaunch = false)
     {
-        // PattN: on Windows Xray's copy is checked against xray.exe, made equal to it and started in one hold, so that no
+        // v2block: on Windows Xray's copy is checked against xray.exe, made equal to it and started in one hold, so that no
         // update changes either file in between (CoreInfoManager.HoldXrayFilesAsync); the hold ends as soon as the process
         // has started, as Windows then keeps the copy it runs from from being replaced
         using var xrayFiles = coreInfo?.CoreType == ECoreType.Xray && Utils.IsWindows()
@@ -517,7 +517,7 @@ public class CoreManager
         }
     }
 
-    // PattN: startHold, Xray's hold on its files on Windows, is let go of once the process has started
+    // v2block: startHold, Xray's hold on its files on Windows, is let go of once the process has started
     private async Task<ProcessService?> RunProcessNormal(string fileName, CoreInfo? coreInfo, string configPath, bool displayLog, IDisposable? startHold = null)
     {
         var environmentVars = new Dictionary<string, string>();
@@ -563,7 +563,7 @@ public class CoreManager
         }
     }
 
-    // PattN: an Aether core ends with PattN as the other cores do (the job object kills what it holds when PattN dies)
+    // v2block: an Aether core ends with v2block as the other cores do (the job object kills what it holds when v2block dies)
     internal void AddProcessJob(Process process)
     {
         try
@@ -578,10 +578,10 @@ public class CoreManager
 
     #endregion Process
 
-    #region PattN: Aether
+    #region v2block: Aether
 
     /// <summary>
-    /// PattN: what LoadCore does for the Aether core of <paramref name="mainContext" />, once it was generated (design
+    /// v2block: what LoadCore does for the Aether core of <paramref name="mainContext" />, once it was generated (design
     /// 2.6.4): see <see cref="AetherCoreLoad" />.
     /// </summary>
     private AetherCoreLoadSteps AetherLoadSteps(CoreConfigContext mainContext)
@@ -603,7 +603,7 @@ public class CoreManager
     }
 
     /// <summary>
-    /// PattN: starts the short-lived Xray a scan or a key run of the Aether core dials out through (design 2.6.5), or the
+    /// v2block: starts the short-lived Xray a scan or a key run of the Aether core dials out through (design 2.6.5), or the
     /// Xray of a latency test that needs an Aether core (design 2.12.2), on the configuration file
     /// <paramref name="configFileName" /> in binConfigs, without its output in the message view.
     /// </summary>
@@ -614,7 +614,7 @@ public class CoreManager
     }
 
     /// <summary>
-    /// PattN: Xray, the Aether core and the system proxy's way out run together or not at all (design 2.6.4, PattNG
+    /// v2block: Xray, the Aether core and the system proxy's way out run together or not at all (design 2.6.4, v2block
     /// ReloadOutcome): when the session core exits on its own, the cores stop, and traffic sent to the system proxy fails
     /// rather than leave another way. A load or a stop that began since owns what runs, and is left alone (critique 15).
     /// </summary>
@@ -632,5 +632,5 @@ public class CoreManager
         }
     }
 
-    #endregion PattN: Aether
+    #endregion v2block: Aether
 }

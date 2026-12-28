@@ -2,8 +2,8 @@ namespace ServiceLib.Models.CoreConfigs;
 
 public class V2rayConfig
 {
-    // PattN: the command line of the Aether core the configuration runs on, first, so that an exported configuration
-    // names its core (PattNG dto/V2rayConfig.kt); Xray ignores the key, and a configuration without a core has none
+    // v2block: the command line of the Aether core the configuration runs on, first, so that an exported configuration
+    // names its core (v2block dto/V2rayConfig.kt); Xray ignores the key, and a configuration without a core has none
     public string? aetherCommand { get; set; }
 
     public Log4Ray log { get; set; }
@@ -132,13 +132,13 @@ public class Outbounds4Ray
     public Outboundsettings4Ray settings { get; set; }
 
     public StreamSettings4Ray streamSettings { get; set; }
-
-    public Mux4Ray mux { get; set; }
 }
 
 public class Outboundsettings4Ray
 {
     public Response4Ray? response { get; set; }
+
+    public JsonNode? firewall { get; set; }
 
     public int? userLevel { get; set; }
 
@@ -189,6 +189,8 @@ public class Outboundsettings4Ray
     public string? password { get; set; }
 
     public bool? uot { get; set; }
+
+    public Mux4Ray? multiplex { get; set; }
 }
 
 public class WireguardPeer4Ray
@@ -201,9 +203,11 @@ public class WireguardPeer4Ray
 public class Mux4Ray
 {
     public bool enabled { get; set; }
-    public int? concurrency { get; set; }
-    public int? xudpConcurrency { get; set; }
+    public int? maxInnerConns { get; set; }
+    public int? xudpMaxInnerConns { get; set; }
     public string? xudpProxyUDP443 { get; set; }
+    public int? maxReuseTimes { get; set; }
+    public int? xudpMaxReuseTimes { get; set; }
 }
 
 public class Response4Ray
@@ -214,6 +218,8 @@ public class Response4Ray
 public class Dns4Ray
 {
     public Dictionary<string, JsonNode>? hosts { get; set; }
+    // v2block: Use System Hosts; Xray reads the system hosts file itself, after hosts
+    public bool? useSystemHosts { get; set; }
     public List<JsonNode> servers { get; set; }
     public bool? serveStale { get; set; }
     public bool? enableParallelQuery { get; set; }
@@ -244,8 +250,6 @@ public class Routing4Ray
 
 public class RulesItem4Ray
 {
-    public string? type { get; set; }
-
     public string? port { get; set; }
     public string? network { get; set; }
 
@@ -351,7 +355,7 @@ public class TlsSettings4Ray
 
     public string? cipherSuites { get; set; }
 
-    // PattN: after cipherSuites, as in the editor and the share links
+    // v2block: after cipherSuites, as in the editor and the share links
     public List<string>? curvePreferences { get; set; }
 
     public bool? enableSessionResumption { get; set; }
@@ -587,7 +591,7 @@ public class Sockopt4Ray
 
     public string? dialMode { get; set; }
 
-    // PattN: milliseconds, after dialMode (TcpUserTimeoutRule)
+    // v2block: milliseconds, after dialMode (TcpUserTimeoutRule)
     public int? tcpUserTimeout { get; set; }
 }
 

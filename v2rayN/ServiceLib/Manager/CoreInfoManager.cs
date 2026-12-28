@@ -1,6 +1,9 @@
+using CliWrap;
+using CliWrap.Buffered;
+
 namespace ServiceLib.Manager;
 
-public sealed class CoreInfoManager
+public sealed partial class CoreInfoManager
 {
     private static readonly Lazy<CoreInfoManager> _instance = new(() => new());
     private List<CoreInfo>? _coreInfo;
@@ -51,7 +54,7 @@ public sealed class CoreInfoManager
     }
 
     /// <summary>
-    /// PattN: the file the core of <paramref name="coreInfo" /> runs from, as a path alone, for a configuration that names
+    /// v2block: the file the core of <paramref name="coreInfo" /> runs from, as a path alone, for a configuration that names
     /// it or a check that it is there: for Xray on Windows its copy, which is neither checked nor made here (a start
     /// does that, <see cref="GetCoreExecFile" />). Empty, with <paramref name="missing" />, when the core is not installed.
     /// </summary>
@@ -89,7 +92,7 @@ public sealed class CoreInfoManager
     public const string XrayAliasExeName = "p-xray-p.exe";
 
     /// <summary>
-    /// PattN: the file the core <paramref name="exeFile" /> of <paramref name="coreInfo" /> runs from, whatever it runs
+    /// v2block: the file the core <paramref name="exeFile" /> of <paramref name="coreInfo" /> runs from, whatever it runs
     /// for: a session, a test, a scan, a key run, or a version check. That is the file itself, except for Xray on
     /// Windows, which always runs from its copy p-xray-p.exe beside it, checked against xray.exe and made equal to it
     /// first, and never as xray.exe (<see cref="XrayRunFile" />). Empty, with <paramref name="msg" />, when that copy
@@ -102,7 +105,7 @@ public sealed class CoreInfoManager
     }
 
     /// <summary>
-    /// PattN: the copy p-xray-p.exe beside <paramref name="xrayExe" /> that Xray runs from on Windows. Windows treats a
+    /// v2block: the copy p-xray-p.exe beside <paramref name="xrayExe" /> that Xray runs from on Windows. Windows treats a
     /// process named "xray.exe" as suspicious (XTLS/Xray-core#4427), which breaks HTTP request fragmentation, so Xray never
     /// runs under that name; xray.exe itself is kept, and stays the file updates replace, for third-party tools.
     /// </summary>
@@ -112,7 +115,7 @@ public sealed class CoreInfoManager
     }
 
     /// <summary>
-    /// PattN: makes the copy of <paramref name="xrayExe" /> (<see cref="XrayCopyOf" />) equal to it but for its name: where
+    /// v2block: makes the copy of <paramref name="xrayExe" /> (<see cref="XrayCopyOf" />) equal to it but for its name: where
     /// the copy is missing, or differs, as once an update replaced xray.exe, xray.exe is copied over it. The two are told
     /// equal by their bytes (size, then SHA-256), which says more than their versions do, and asks neither of them: xray.exe
     /// is never run, and its Windows build carries no version that could be read without running it. One check or copy at
@@ -153,14 +156,14 @@ public sealed class CoreInfoManager
     private static readonly SemaphoreSlim XrayFilesGate = new(1, 1);
 
     /// <summary>
-    /// PattN: holds xray.exe and its copy for one user of them at a time until the handle is disposed: an Xray start from
+    /// v2block: holds xray.exe and its copy for one user of them at a time until the handle is disposed: an Xray start from
     /// checking the copy until its Xray has started (Windows then keeps the copy that runs from being replaced), a
     /// version check until it has its answer, and an update from checking that no Xray runs from the copy until both files
     /// are new. So no Xray starts from a copy that differs from xray.exe, and an update replaces both or neither.
     /// </summary>
-    public static async Task<IDisposable> HoldXrayFilesAsync()
+    public static async Task<IDisposable> HoldXrayFilesAsync(CancellationToken cancellationToken = default)
     {
-        await XrayFilesGate.WaitAsync().ConfigureAwait(false);
+        await XrayFilesGate.WaitAsync(cancellationToken).ConfigureAwait(false);
         return new XrayFilesHold();
     }
 
@@ -178,7 +181,7 @@ public sealed class CoreInfoManager
     }
 
     /// <summary>
-    /// PattN: a message when an Xray runs from the copy of <paramref name="xrayExe" /> now, as a speed or latency test that
+    /// v2block: a message when an Xray runs from the copy of <paramref name="xrayExe" /> now, as a speed or latency test that
     /// a core stop does not end, so that the copy cannot be replaced: an update then replaces neither file. Null when none
     /// does, or there is no copy yet. Asked while <see cref="HoldXrayFilesAsync" /> is held, so that none starts meanwhile.
     /// </summary>
@@ -212,7 +215,7 @@ public sealed class CoreInfoManager
     }
 
     /// <summary>
-    /// PattN: the file Xray runs from on Windows: the copy of <paramref name="xrayExe" />, checked against it before every
+    /// v2block: the file Xray runs from on Windows: the copy of <paramref name="xrayExe" />, checked against it before every
     /// run and made equal to it where it is missing or differs (<see cref="SyncXrayCopy" />). Empty, with
     /// <paramref name="msg" />, when it cannot be made equal, as while another Xray runs from an older copy: Xray is then
     /// not run at all, neither as xray.exe nor from a copy that differs from it. Copies equal to xray.exe run side by side.
@@ -227,7 +230,7 @@ public sealed class CoreInfoManager
         return string.Empty;
     }
 
-    /// <summary>PattN: xray.exe as installed, in bin/xray, the file updates replace; null when there is none.</summary>
+    /// <summary>v2block: xray.exe as installed, in bin/xray, the file updates replace; null when there is none.</summary>
     public string? FindInstalledXray()
     {
         var info = GetCoreInfo(ECoreType.Xray);
@@ -265,7 +268,7 @@ public sealed class CoreInfoManager
                 lst.Add(ECoreType.mihomo);
                 lst.Add(ECoreType.sing_box);
 
-                // PattN: the Aether core, only where patterniha/Aether publishes an archive for this system
+                // v2block: the Aether core, only where patterniha/Aether publishes an archive for this system
                 if (IsAetherDownloadable())
                 {
                     lst.Add(ECoreType.aether);
@@ -276,21 +279,135 @@ public sealed class CoreInfoManager
         return lst;
     }
 
+    [GeneratedRegex(@"v?(?<version>\d+\.\d+\.\d+(?:-[0-9a-zA-Z.-]+)?(?:\+[0-9a-zA-Z.-]+)?)", RegexOptions.IgnoreCase)]
+    private static partial Regex SemVerRegex();
+
+    public async Task<SemanticVersion> GetCoreVersion(ECoreType coreType, CancellationToken cancellationToken = default)
+    {
+        var coreInfo = GetCoreInfo(coreType);
+        if (coreInfo == null || coreInfo.VersionArg.IsNullOrEmpty())
+        {
+            throw new ArgumentException($"CoreInfo not found or VersionArg is empty for coreType: {coreType}");
+        }
+
+        var filePath = FindCoreExe(coreInfo);
+        if (filePath.IsNullOrEmpty())
+        {
+            throw new FileNotFoundException($"Core executable not found for coreType: {coreType}");
+        }
+
+        // v2block: Xray on Windows never runs as xray.exe, not even to tell its version: its copy is checked against
+        // xray.exe, made equal to it and asked, in one hold (HoldXrayFilesAsync)
+        using var xrayFiles = coreType == ECoreType.Xray && Utils.IsWindows()
+            ? await HoldXrayFilesAsync(cancellationToken)
+            : null;
+        filePath = RunFileOf(coreInfo, filePath, out var runFailure);
+        if (filePath.IsNullOrEmpty())
+        {
+            throw new CoreRunFileException(runFailure);
+        }
+        // v2block: an Xray that does not answer in time is stopped, rather than hold the files Xray's starts wait for
+        using var versionWait = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
+        if (xrayFiles != null)
+        {
+            versionWait.CancelAfter(TimeSpan.FromSeconds(10));
+        }
+
+        var result = await Cli.Wrap(filePath)
+            .WithArguments(coreInfo.VersionArg)
+            .ExecuteBufferedAsync(versionWait.Token);
+        if (!result.IsSuccess)
+        {
+            throw new InvalidOperationException($"Failed to run {filePath} {coreInfo.VersionArg}: exit code {result.ExitCode}");
+        }
+        var match = SemVerRegex().Match(result.StandardOutput);
+        if (!match.Success)
+        {
+            throw new FormatException($"Failed to parse version from output for {coreType}");
+        }
+        return new SemanticVersion(match.Groups["version"].Value);
+    }
+
+    public async Task<SemanticVersion> GetCoreVersionOrZero(ECoreType coreType, CancellationToken cancellationToken = default)
+    {
+        try
+        {
+            return await GetCoreVersion(coreType, cancellationToken);
+        }
+        catch (Exception ex)
+        {
+            Logging.SaveLog($"Failed to get core version for {coreType}: {ex.Message}");
+            return SemanticVersion.Zero;
+        }
+    }
+
+    /// <summary>v2block: Xray's copy could not be made equal to xray.exe (Windows), for the reason the message gives.</summary>
+    private sealed class CoreRunFileException(string message) : Exception(message);
+
+    /// <summary>
+    /// v2block: <see cref="GetCoreVersionOrZero" /> for an update check, with the reason when Xray's copy could not be
+    /// made equal to xray.exe to be asked (Windows): the check then gives that reason, rather than offer an update for
+    /// a version it could not read.
+    /// </summary>
+    public async Task<(SemanticVersion Version, string? Failure)> GetCoreVersionOrFailure(ECoreType coreType,
+        CancellationToken cancellationToken = default)
+    {
+        try
+        {
+            return (await GetCoreVersion(coreType, cancellationToken), null);
+        }
+        catch (CoreRunFileException ex)
+        {
+            return (SemanticVersion.Zero, ex.Message);
+        }
+        catch (Exception ex)
+        {
+            Logging.SaveLog($"Failed to get core version for {coreType}: {ex.Message}");
+            return (SemanticVersion.Zero, null);
+        }
+    }
+
+    private readonly Dictionary<ECoreType, (string File, long At, Task<SemanticVersion> Answer)> _versionAnswers = [];
+
+    /// <summary>
+    /// v2block: <see cref="GetCoreVersion" /> for the configurations written for a core: the core is asked once for those
+    /// built within ten seconds, as a test or an export of many profiles builds them one after the other, unless its
+    /// file changes meanwhile. It is asked off the caller's thread, which may be the window's, as checking Xray's copy
+    /// reads both files.
+    /// </summary>
+    public Task<SemanticVersion> GetCoreVersionForConfig(ECoreType coreType, CancellationToken cancellationToken)
+    {
+        var path = FindCoreExe(GetCoreInfo(coreType));
+        var file = path.IsNullOrEmpty() ? path : $"{path}|{new FileInfo(path).Length}|{File.GetLastWriteTimeUtc(path).Ticks}";
+        lock (_versionAnswers)
+        {
+            if (!_versionAnswers.TryGetValue(coreType, out var last)
+                || last.File != file
+                || Environment.TickCount64 - last.At >= 10_000)
+            {
+                last = (file, Environment.TickCount64, Task.Run(() => GetCoreVersion(coreType, cancellationToken)));
+                _versionAnswers[coreType] = last;
+            }
+            return last.Answer;
+        }
+    }
+
     public bool IsCheckUpdateSupported(ECoreType type)
     {
         return type switch
         {
-            ECoreType.v2rayN => !Utils.IsPackagedInstall(),
+            ECoreType.v2rayN => !Utils.IsPackagedInstall()
+                && (!Utils.IsLinux() || !string.IsNullOrEmpty(GetCoreInfo(type)?.GetLinuxDownloadUrl(RuntimeInformation.ProcessArchitecture))),
             ECoreType.Xray => true,
             ECoreType.mihomo => true,
             ECoreType.sing_box => true,
-            ECoreType.aether => true, // PattN
+            ECoreType.aether => true, // v2block
             _ => false,
         };
     }
 
     /// <summary>
-    /// PattN: whether patterniha/Aether publishes an archive of its core for the running OS and architecture. Where it
+    /// v2block: whether patterniha/Aether publishes an archive of its core for the running OS and architecture. Where it
     /// publishes none (Linux on RISC-V and LoongArch), the update row of the core is left out rather than failing for
     /// want of a download URL.
     /// </summary>
@@ -305,7 +422,7 @@ public sealed class CoreInfoManager
     }
 
     /// <summary>
-    /// PattN: whether a system is offered an archive of the Aether core. Windows on ARM gets the x64 core, which only
+    /// v2block: whether a system is offered an archive of the Aether core. Windows on ARM gets the x64 core, which only
     /// Windows 11 (build 22000 and later) runs there; Windows 10 on ARM emulates 32-bit x86 programs alone.
     /// </summary>
     public static bool IsAetherDownloadable(CoreInfo? coreInfo, OSPlatform os, Architecture architecture, int windowsBuild)
@@ -318,8 +435,8 @@ public sealed class CoreInfoManager
     }
 
     /// <summary>
-    /// PattN: the archive of a core for an OS and an architecture, picked as UpdateService.GetUrlFromCore picks it for
-    /// the running system (apart from the "-desktop" archive of PattN itself); null where the core has none.
+    /// v2block: the archive of a core for an OS and an architecture, picked as UpdateService.GetUrlFromCore picks it for
+    /// the running system (apart from the "-desktop" archive of v2block itself); null where the core has none.
     /// </summary>
     public static string? GetDownloadUrl(CoreInfo? coreInfo, OSPlatform os, Architecture architecture)
     {
@@ -371,7 +488,7 @@ public sealed class CoreInfoManager
         var urlXray = GetCoreUrl(ECoreType.Xray);
         var urlMihomo = GetCoreUrl(ECoreType.mihomo);
         var urlSingbox = GetCoreUrl(ECoreType.sing_box);
-        var urlAether = GetCoreUrl(ECoreType.aether); // PattN
+        var urlAether = GetCoreUrl(ECoreType.aether); // v2block
 
         _coreInfo =
         [
@@ -385,8 +502,6 @@ public sealed class CoreInfoManager
                     DownloadUrlWinArm64 = urlN + "/download/{0}/v2block-windows-arm64.zip",
                     DownloadUrlLinux64 = urlN + "/download/{0}/v2block-linux-64.zip",
                     DownloadUrlLinuxArm64 = urlN + "/download/{0}/v2block-linux-arm64.zip",
-                    DownloadUrlLinuxRiscV64 = urlN + "/download/{0}/v2block-linux-riscv64.zip",
-                    DownloadUrlLinuxLoong64 = urlN + "/download/{0}/v2block-linux-loong64.zip",
                     DownloadUrlOSX64 = urlN + "/download/{0}/v2block-macos-64.zip",
                     DownloadUrlOSXArm64 = urlN + "/download/{0}/v2block-macos-arm64.zip",
                 },
@@ -505,7 +620,7 @@ public sealed class CoreInfoManager
                     DownloadUrlLinuxLoong64 = urlSingbox + "/download/{0}/sing-box-{1}-linux-loong64.tar.gz",
                     DownloadUrlOSX64 = urlSingbox + "/download/{0}/sing-box-{1}-darwin-amd64.tar.gz",
                     DownloadUrlOSXArm64 = urlSingbox + "/download/{0}/sing-box-{1}-darwin-arm64.tar.gz",
-                    //LockedMaxVersion = new SemanticVersion(1, 14, int.MaxValue),
+                    //LockedMaxVersion = new SemanticVersion(1, 15, int.MaxValue),
                     Match = "sing-box",
                     VersionArg = "version",
                 },
@@ -566,7 +681,7 @@ public sealed class CoreInfoManager
                     },
                 },
 
-                // PattN: the Aether WARP client (patterniha/Aether). Each release archive holds aether[.exe] and a pt/
+                // v2block: the Aether WARP client (patterniha/Aether). Each release archive holds aether[.exe] and a pt/
                 // folder with lyrebird and psiphon-tunnel-core; the updater puts all three side by side in bin/aether
                 // (AetherBinaries.Extract), where the core finds both helpers beside itself. The archive names are
                 // those of the fork's release.yml.

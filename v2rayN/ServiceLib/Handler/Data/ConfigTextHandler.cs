@@ -57,9 +57,9 @@ public static class ConfigTextHandler
             LogEnabled = false,
             Loglevel = "warning",
         };
-        // PattN: the Aether listen port of a settings file from before it existed
+        // v2block: the Aether listen port of a settings file from before it existed
         config.CoreBasicItem.AetherListenPort ??= AetherPorts.DefaultListenPort;
-        // PattN: the settings of Aether that belong to no profile
+        // v2block: the settings of Aether that belong to no profile
         config.AetherItem ??= new();
 
         if (config.Inbound == null)
@@ -121,6 +121,7 @@ public static class ConfigTextHandler
             config.GuiItem.RootCertProvider = Global.RootCertProviders.First();
         }
         config.MsgUIItem ??= new();
+        config.SubscriptionWorkflowItem ??= new();
 
         config.UiItem ??= new();
         config.UiItem.MainColumnItem ??= [];
@@ -150,7 +151,7 @@ public static class ConfigTextHandler
 
         if (isNewConfig)
         {
-            // PattN: fresh installs default to the Iran regional preset sources (FDeghy's geo files and routing template,
+            // v2block: fresh installs default to the Iran regional preset sources (FDeghy's geo files and routing template,
             // Chocolate4U's sing-box rule-sets)
             config.RoutingBasicItem.GeoSourceUrl = Global.GeoFilesSources[2];
             config.RoutingBasicItem.SrsSourceUrl = Global.SingboxRulesetSources[2];
@@ -160,10 +161,10 @@ public static class ConfigTextHandler
         config.SimpleDNSItem ??= ConfigDbHandler.InitBuiltinSimpleDNS();
         config.SimpleDNSItem.BlockAAAAQuery ??= false;
         config.SimpleDNSItem.FakeIPRange ??= Global.FakeIPRanges.FirstOrDefault();
-        // PattN: IPv6 FakeIP is on by default, as PattN gave it from Xray-core's default pools before the setting
+        // v2block: IPv6 FakeIP is on by default, as v2block gave it from Xray-core's default pools before the setting
         config.SimpleDNSItem.FakeIPv6 ??= true;
         config.SimpleDNSItem.FakeIPv6Range ??= Global.FakeIPv6Ranges.First();
-        // PattN: FakeIP is on by default
+        // v2block: FakeIP is on by default
         config.SimpleDNSItem.FakeIP ??= true;
         config.SimpleDNSItem.GlobalFakeIp ??= true;
         config.SimpleDNSItem.BootstrapDNS ??= Global.DomainPureIPDNSAddress.FirstOrDefault();
@@ -190,18 +191,15 @@ public static class ConfigTextHandler
             config.SpeedTestItem.UdpTestTarget = Global.UdpTestTargets.First();
         }
 
-        config.Mux4RayItem ??= new()
-        {
-            Concurrency = 8,
-            XudpConcurrency = 16,
-            XudpProxyUDP443 = "reject"
-        };
+        config.Mux4RayUIItem ??= new();
+        config.Mux4RayUIItem.MaxInnerConns ??= 8;
+        config.Mux4RayUIItem.XudpMaxInnerConns ??= 8;
 
-        config.Mux4SboxItem ??= new()
+        config.Mux4SboxUIItem ??= new();
+        if (config.Mux4SboxUIItem.MaxConnections is not > 0)
         {
-            Protocol = Global.SingboxMuxs.First(),
-            MaxConnections = 8
-        };
+            config.Mux4SboxUIItem.MaxStreams ??= 8;
+        }
 
         config.HysteriaItem ??= new()
         {
@@ -245,8 +243,8 @@ public static class ConfigTextHandler
     }
 
     /// <summary>
-    /// PattN: move the Iran geo source and routing template of Chocolate4U/Iran-v2ray-rules, which a fresh install or
-    /// the Iran preset of an earlier PattN saved, to FDeghy's fork of it (Global.GeoFilesSources[2],
+    /// v2block: move the Iran geo source and routing template of Chocolate4U/Iran-v2ray-rules, which a fresh install or
+    /// the Iran preset of an earlier v2block saved, to FDeghy's fork of it (Global.GeoFilesSources[2],
     /// Global.RoutingRulesSources[2]). Any other URL stays, and so do the sing-box rule-sets: FDeghy has no sing-box
     /// repository. AppManager runs it after MigrateConfigText, which moves the sources of an older settings file into
     /// the routing settings.
@@ -392,7 +390,7 @@ public static class ConfigTextHandler
         {
             return 0;
         }
-        // PattN: an Aether profile is usable without a port: its core scans for an endpoint when none is pinned
+        // v2block: an Aether profile is usable without a port: its core scans for an endpoint when none is pinned
         if (lstProfile.Count > 0)
         {
             return await SetDefaultServerIndex(lstProfile.FirstOrDefault(t => t.Port > 0 || t.ConfigType == EConfigType.Aether)?.IndexId);

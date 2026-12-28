@@ -107,9 +107,11 @@ public sealed class AppManager
 
         Task.Run(async () => await ConfigDbHandler.MigrateRoutingRuleFinal()).Wait();
 
+        Task.Run(async () => await ConfigDbHandler.MigrateRoutingRuleConditions()).Wait();
+
         Task.Run(async () => await ConfigTextHandler.MigrateConfigText()).Wait();
 
-        // PattN: once the sources are in the routing settings, the Chocolate4U ones an earlier PattN saved move to FDeghy's fork
+        // v2block: once the sources are in the routing settings, the Chocolate4U ones an earlier v2block saved move to FDeghy's fork
         ConfigTextHandler.MigrateIranSources(CurrentConfig.RoutingBasicItem);
 
         return true;
@@ -136,7 +138,7 @@ public sealed class AppManager
             await ProfileExManager.Instance.SaveTo();
             await StatisticsManager.Instance.SaveTo();
             await CoreManager.Instance.CoreStop();
-            // PattN: a scan, latency test or WARP key run of the Aether core still going
+            // v2block: a scan, latency test or WARP key run of the Aether core still going
             await AetherCoreManager.Instance.StopAllAsync();
             StatisticsManager.Instance.Close();
 
