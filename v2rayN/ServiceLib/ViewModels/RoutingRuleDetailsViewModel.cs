@@ -81,8 +81,8 @@ public partial class RoutingRuleDetailsViewModel : MyReactiveObject, ICloseable
 
     private async Task SaveRulesAsync()
     {
-        // PattN: a rule that sends to a profile names it, and the name has to find that one profile, as at the start: a
-        // name no profile has, as after a rename or a delete, or several have, is told rather than saved (N2, PattNG
+        // v2block: a rule that sends to a profile names it, and the name has to find that one profile, as at the start: a
+        // name no profile has, as after a rename or a delete, or several have, is told rather than saved (N2, v2block
         // RoutingEditViewModel). Looked at before the rule is written: the list holds the rule being edited, and a refused
         // save leaves it as it was.
         var targetRule = new RulesItem

@@ -4,6 +4,12 @@ public partial class CoreConfigSingboxService
 {
     private void GenDns()
     {
+        // v2block: an unusable FakeIP range fails the configuration, as it fails Xray's, before the try below: there, where
+        // errors are only logged, it left the configuration without its DNS
+        if (context.RawDnsItem is not { Enabled: true })
+        {
+            CheckFakeIPRanges();
+        }
         try
         {
             var item = context.RawDnsItem;
@@ -34,7 +40,7 @@ public partial class CoreConfigSingboxService
         var simpleDnsItem = context.SimpleDnsItem;
         var finalDns = GenBootstrapDns();
 
-        var directDnsList = ParseDnsAddresses(simpleDnsItem.DirectDNS ?? Global.DomainDirectDNSAddress.First());
+        var directDnsList = ParseDnsAddresses(simpleDnsItem.DirectDNS, Global.DomainDirectDNSAddress.First());
         for (var i = 0; i < directDnsList.Count; i++)
         {
             var directDns = directDnsList[i];
@@ -43,7 +49,7 @@ public partial class CoreConfigSingboxService
             directDns.domain_resolver = Global.SingboxLocalDNSTag;
         }
 
-        var remoteDnsList = ParseDnsAddresses(simpleDnsItem.RemoteDNS ?? Global.DomainRemoteDNSAddress.First());
+        var remoteDnsList = ParseDnsAddresses(simpleDnsItem.RemoteDNS, Global.DomainRemoteDNSAddress.First());
         for (var i = 0; i < remoteDnsList.Count; i++)
         {
             var remoteDns = remoteDnsList[i];
@@ -61,7 +67,7 @@ public partial class CoreConfigSingboxService
         };
         if (simpleDnsItem.AddCommonHosts == true)
         {
-            hostsDns.predefined = Global.PredefinedHosts;
+            hostsDns.predefined = Global.PredefinedHosts.ToDictionary(kvp => kvp.Key, kvp => kvp.Value.ToList());
         }
 
         if (simpleDnsItem.UseSystemHosts == true)
@@ -122,7 +128,7 @@ public partial class CoreConfigSingboxService
         // fake ip
         if (simpleDnsItem.FakeIP == true)
         {
-            // PattN: the IPv4 range is checked as the IPv6 one is
+            // v2block: the IPv4 range is checked as the IPv6 one is
             if (!FakeIPUtils.TryParseIPv4Range(simpleDnsItem.FakeIPRange, out var fakeipRange, out _))
             {
                 throw new ArgumentException("Invalid IPv4 FakeIP range.");
@@ -133,7 +139,7 @@ public partial class CoreConfigSingboxService
                 type = "fakeip",
                 inet4_range = fakeipRange,
             };
-            // PattN: the IPv6 range is on unless turned off (ConfigHandler sets it on), and left out when the tun has
+            // v2block: the IPv6 range is on unless turned off (ConfigHandler sets it on), and left out when the tun has
             // no IPv6 address: sing-box then routes no IPv6 into it, and fake IPv6 addresses would be unreachable
             if (simpleDnsItem.FakeIPv6 != false && simpleDnsItem.BlockAAAAQuery != true
                 && (!context.IsTunEnabled || TunTakesIPv6()))
@@ -148,9 +154,31 @@ public partial class CoreConfigSingboxService
         }
     }
 
+    /// <summary>
+    /// v2block: the ranges GenDnsServers takes, checked as it checks them.
+    /// </summary>
+    private void CheckFakeIPRanges()
+    {
+        var simpleDnsItem = context.SimpleDnsItem;
+        if (simpleDnsItem.FakeIP != true)
+        {
+            return;
+        }
+        if (!FakeIPUtils.TryParseIPv4Range(simpleDnsItem.FakeIPRange, out _, out _))
+        {
+            throw new ArgumentException("Invalid IPv4 FakeIP range.");
+        }
+        if (simpleDnsItem.FakeIPv6 != false && simpleDnsItem.BlockAAAAQuery != true
+            && (!context.IsTunEnabled || TunTakesIPv6())
+            && !FakeIPUtils.TryParseIPv6Range(simpleDnsItem.FakeIPv6Range, out _, out _))
+        {
+            throw new ArgumentException("Invalid IPv6 FakeIP range.");
+        }
+    }
+
     private Server4Sbox GenBootstrapDns()
     {
-        var finalDns = ParseDnsAddress(context.SimpleDnsItem?.BootstrapDNS ?? Global.DomainPureIPDNSAddress.First());
+        var finalDns = ParseDnsAddresses(context.SimpleDnsItem?.BootstrapDNS, Global.DomainPureIPDNSAddress.First()).First();
         finalDns.tag = Global.SingboxLocalDNSTag;
         _coreConfig.dns ??= new Dns4Sbox();
         _coreConfig.dns.servers ??= [];
@@ -166,7 +194,7 @@ public partial class CoreConfigSingboxService
 
         _coreConfig.dns.rules.Add(new()
         {
-            preferred_by = Global.SingboxHostsDNSTag,
+            preferred_by = [Global.SingboxHostsDNSTag],
             server = Global.SingboxHostsDNSTag,
         });
 
@@ -634,16 +662,13 @@ public partial class CoreConfigSingboxService
         };
     }
 
-    private static List<Server4Sbox> ParseDnsAddresses(string addresses)
+    private static List<Server4Sbox> ParseDnsAddresses(string? addresses, string defaultAddress)
     {
-        var servers = new List<Server4Sbox>();
-        var addressList = Utils.String2List(addresses)?.ToList();
-        if (addressList is not { Count: > 0 })
-        {
-            return servers;
-        }
-        servers.AddRange(addressList.Select(ParseDnsAddress).Where(s => s != null));
-        return servers;
+        var servers = (Utils.String2List(addresses) ?? [])
+            .Select(ParseDnsAddress)
+            .OfType<Server4Sbox>()
+            .ToList();
+        return servers.Count > 0 ? servers : [ParseDnsAddress(defaultAddress)!];
     }
 
     private static Server4Sbox? ParseDnsAddress(string address)
@@ -709,7 +734,7 @@ public partial class CoreConfigSingboxService
         }
         var rules = JsonUtils.Deserialize<List<RulesItem>>(routing.RuleSet) ?? [];
 
-        // PattN: the first rule that takes everything decides, as it does for the traffic, and as the Xray configuration
+        // v2block: the first rule that takes everything decides, as it does for the traffic, and as the Xray configuration
         // does (V2rayDnsService): the last rule alone decided even after a rule that takes everything to the proxy, which
         // no traffic gets past; without such a rule, the final outbound decides
         var catchAll = rules.FirstOrDefault(it => RoutingRuleUtils.IsCatchAllRule(it));

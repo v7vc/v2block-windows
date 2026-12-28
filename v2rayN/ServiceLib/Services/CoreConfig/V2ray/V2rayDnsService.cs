@@ -4,7 +4,7 @@ public partial class CoreConfigV2rayService
 {
     private void GenDns()
     {
-        // PattN: an unusable FakeIP range fails the configuration, as it fails sing-box's, before the try below: there,
+        // v2block: an unusable FakeIP range fails the configuration, as it fails sing-box's, before the try below: there,
         // where errors are only logged, it left the configuration without its DNS
         if (context.RawDnsItem is not { Enabled: true })
         {
@@ -33,7 +33,6 @@ public partial class CoreConfigV2rayService
                 _coreConfig.dns = dnsObj;
                 _coreConfig.routing.rules.Insert(0, new RulesItem4Ray
                 {
-                    type = "field",
                     inboundTag = [Global.DnsTag],
                     outboundTag = Global.ProxyTag,
                 });
@@ -62,12 +61,12 @@ public partial class CoreConfigV2rayService
                         .ToHashSet();
                 _coreConfig.outbounds
                     .Where(t => xraySupportConfigTypeNames.Contains(t.protocol))
-                    // PattN: an Aether outbound keeps the default of where its traffic leaves, and the exit-node none
+                    // v2block: an Aether outbound keeps the default of where its traffic leaves, and the exit-node none
                     .Where(t => !KeepsAetherTargetStrategy(t))
                     .ToList()
                     .ForEach(outbound =>
                     {
-                        // PattN: a targetStrategy chosen on the profile wins over this global default
+                        // v2block: a targetStrategy chosen on the profile wins over this global default
                         if (outbound.targetStrategy.IsNullOrEmpty())
                         {
                             outbound.targetStrategy = strategy4Proxy;
@@ -84,7 +83,7 @@ public partial class CoreConfigV2rayService
                         .ToHashSet();
                 _coreConfig.outbounds
                     .Where(t => xraySupportConfigTypeNames.Contains(t.protocol))
-                    // PattN: an Aether outbound dials its core on the loopback address
+                    // v2block: an Aether outbound dials its core on the loopback address
                     .Where(t => !context.Aether.IsAetherOutbound(t))
                     .ToList()
                     .ForEach(outbound =>
@@ -95,7 +94,7 @@ public partial class CoreConfigV2rayService
 
             var plan = BuildDnsRoutingPlan(simpleDnsItem);
             var fakeIPMatchDomain = BuildFakeIPMatchDomain(plan, simpleDnsItem);
-            // PattN: the pool serves the names no rule lists too (FakeIPForUnlisted), so a routing whose rules list no
+            // v2block: the pool serves the names no rule lists too (FakeIPForUnlisted), so a routing whose rules list no
             // domain needs it as well
             if (fakeIPMatchDomain.Count > 0 || FakeIPForUnlisted(plan, simpleDnsItem))
             {
@@ -116,26 +115,24 @@ public partial class CoreConfigV2rayService
 
             // DNS routing, inserted at the top so user rules cannot hijack DNS module queries
             var dnsRouteRules = new List<RulesItem4Ray>();
-            // PattN: the direct DNS servers' rule only where there is one (upstream adds it always)
+            // v2block: the direct DNS servers' rule only where there is one (upstream adds it always)
             if (dnsItem.servers.Any(server => (server as JsonObject)?["tag"] is JsonValue value
                     && value.TryGetValue<string>(out var tag) && tag == Global.DirectDnsTag))
             {
                 dnsRouteRules.Add(new()
                 {
-                    type = "field",
                     inboundTag = [Global.DirectDnsTag],
                     outboundTag = Global.DirectTag,
                 });
             }
 
-            // PattN: the DNS module's own queries, the remote servers', go to the proxy whatever the final outbound is, as
+            // v2block: the DNS module's own queries, the remote servers', go to the proxy whatever the final outbound is, as
             // they did before it and as sing-box's remote DNS does (its detour): a final outbound of direct would send them
             // out direct, one of block would drop them
             var finalRule = BuildFinalRule(false);
             dnsItem.tag = Global.DnsTag;
             dnsRouteRules.Add(new()
             {
-                type = "field",
                 inboundTag = [Global.DnsTag],
                 outboundTag = finalRule.outboundTag,
                 balancerTag = finalRule.balancerTag,
@@ -170,7 +167,7 @@ public partial class CoreConfigV2rayService
 
     private void GenFakeDns(SimpleDNSItem simpleDnsItem)
     {
-        // PattN: the IPv4 pool is checked and sized by the same rule as the IPv6 one, min(addresses - 1, 65535)
+        // v2block: the IPv4 pool is checked and sized by the same rule as the IPv6 one, min(addresses - 1, 65535)
         if (!FakeIPUtils.TryParseIPv4Range(simpleDnsItem.FakeIPRange, out var fakeipRange, out var poolSize))
         {
             throw new ArgumentException("Invalid IPv4 FakeIP range.");
@@ -181,7 +178,7 @@ public partial class CoreConfigV2rayService
             poolSize = poolSize,
         };
         _coreConfig.fakedns = JsonUtils.SerializeToNode(fakeDns);
-        // PattN: the IPv6 pool is on unless turned off (ConfigTextHandler sets it on)
+        // v2block: the IPv6 pool is on unless turned off (ConfigTextHandler sets it on)
         if (simpleDnsItem.FakeIPv6 != false && simpleDnsItem.BlockAAAAQuery != true)
         {
             if (!FakeIPUtils.TryParseIPv6Range(simpleDnsItem.FakeIPv6Range, out var range6, out var poolSize6))
@@ -283,7 +280,7 @@ public partial class CoreConfigV2rayService
     }
 
     /// <summary>
-    /// PattN: whether FakeDNS answers the names no rule lists, through the fallback. With Global FakeIP off, FakeIP is for
+    /// v2block: whether FakeDNS answers the names no rule lists, through the fallback. With Global FakeIP off, FakeIP is for
     /// the names that go to the proxy: when the routing's default is direct, a name no rule lists goes direct, and the
     /// direct DNS gives it its real address, as sing-box does (its fakeip rule for every name is there only when the
     /// default is not direct). Otherwise it gets a FakeIP, as in sing-box, even when no rule lists a domain.
@@ -391,7 +388,7 @@ public partial class CoreConfigV2rayService
             // full: so only the proxy host itself matches, a plain entry is a substring match in Xray DNS
             AddDnsServers(plan.DirectDns, context.ProtectDomainList.Select(d => $"full:{d}").ToHashSet(), true);
         }
-        // PattN: FakeDNS also answers the names no rule lists, through the fallback (FakeIPForUnlisted); it is there then
+        // v2block: FakeDNS also answers the names no rule lists, through the fallback (FakeIPForUnlisted); it is there then
         // even when no rule lists a domain, with no domains of its own
         var fakeIPForUnlisted = FakeIPForUnlisted(plan, context.SimpleDnsItem);
         if (fakeIPMatchDomain.Count > 0 || fakeIPForUnlisted)
@@ -497,16 +494,8 @@ public partial class CoreConfigV2rayService
 
         if (simpleDNSItem.UseSystemHosts == true)
         {
-            var systemHosts = Utils.GetSystemHosts();
-            var normalHost = dnsItem.hosts;
-
-            if (normalHost != null && systemHosts?.Count > 0)
-            {
-                foreach (var host in systemHosts)
-                {
-                    normalHost.TryAdd(host.Key, JsonUtils.SerializeToArray(new List<string> { host.Value }));
-                }
-            }
+            // v2block: Xray reads the system hosts file itself when it starts, instead of a copy of it from here
+            dnsItem.useSystemHosts = true;
         }
 
         foreach (var kvp in Utils.ParseHostsToDictionary(simpleDNSItem.Hosts))
@@ -551,26 +540,11 @@ public partial class CoreConfigV2rayService
                 obj = new JsonObject { ["servers"] = JsonUtils.SerializeToNode(servers) };
             }
 
-            // Append to dns settings
+            // v2block: Xray reads the system hosts file itself when it starts, instead of a copy of it from here, which
+            // was left out when the custom DNS had no hosts of its own
             if (item.UseSystemHosts)
             {
-                var systemHosts = Utils.GetSystemHosts();
-                if (systemHosts.Count > 0)
-                {
-                    var normalHost1 = obj["hosts"];
-                    if (normalHost1 != null)
-                    {
-                        foreach (var host in systemHosts)
-                        {
-                            if (normalHost1[host.Key] != null)
-                            {
-                                continue;
-                            }
-
-                            normalHost1[host.Key] = host.Value;
-                        }
-                    }
-                }
+                obj["useSystemHosts"] = true;
             }
             var normalHost = obj["hosts"];
             if (normalHost != null)

@@ -67,7 +67,7 @@ public partial class CoreConfigV2rayService
 
                 var address = _config.TunModeItem.IPv4Address.NullIfEmpty() ?? Global.TunIPv4Address.First();
                 tunInbound.settings.gateway = [address];
-                // PattN: on Windows with strict route, misconfigtun blocks an IP version that has no route into
+                // v2block: on Windows with strict route, misconfigtun blocks an IP version that has no route into
                 // the TUN, so IPv6 goes into the TUN only when EnableIPv6Address is on and is blocked otherwise.
                 // Elsewhere nothing blocks it: without ::/0, IPv6 bypasses the tunnel, so ::/0 is skipped only
                 // when the host has no global IPv6 address and EnableIPv6Address is off; NAT66 hosts have only
@@ -94,8 +94,8 @@ public partial class CoreConfigV2rayService
                     tunInbound.settings.autoOutboundsInterface = bindInterface;
                 }
                 tunInbound.sniffing = JsonUtils.DeepCopy(inbound.sniffing);
-                // PattN: respect the user's Route Only setting in TUN mode (upstream forces true)
-                // tunInbound.sniffing.routeOnly = true;
+                // v2block: the TUN's own switch, and until it is set the inbound's Route Only (upstream's default is on)
+                tunInbound.sniffing.routeOnly = _config.TunModeItem.XrayRouteOnly ?? inbound.sniffing.routeOnly;
 
                 if (wfpBlocksLeaks)
                 {
@@ -103,7 +103,7 @@ public partial class CoreConfigV2rayService
                 }
                 if (context.IsLinux)
                 {
-                    tunInbound.settings.autoSystemDnsToGateway = true;
+                    tunInbound.settings.autoSystemDnsToGateway = _config.TunModeItem.AutoSystemDnsToGateway;
                 }
 
                 if (_config.TunModeItem.RouteExcludeAddress is { Count: > 0 })
@@ -111,8 +111,10 @@ public partial class CoreConfigV2rayService
                     var wholeInternet = IPNetwork2.Parse("0.0.0.0/0");
                     var wholeInternetV6 = IPNetwork2.Parse("::/0");
 
-                    var excludeList = _config.TunModeItem.RouteExcludeAddress.Select(IPNetwork2.Parse)
-                        .Where(x => x != null).ToList();
+                    var excludeList = _config.TunModeItem.RouteExcludeAddress
+                        .Select(x => IPNetwork2.TryParse(x?.Trim(), out var net) ? net : null)
+                        .Where(x => x != null)
+                        .ToList();
 
                     var includeList = new List<IPNetwork2> { wholeInternet };
                     var includeListV6 = routeIPv6
@@ -174,7 +176,7 @@ public partial class CoreConfigV2rayService
         inbound.protocol = nameof(EInboundProtocol.mixed);
         inbound.settings.udp = inItem.UdpEnabled;
         inbound.sniffing.enabled = inItem.SniffingEnabled;
-        // PattN: copy the list; adding "fakedns" below must not leak into the saved settings
+        // v2block: copy the list; adding "fakedns" below must not leak into the saved settings
         inbound.sniffing.destOverride = inItem.DestOverride?.ToList();
         inbound.sniffing.routeOnly = inItem.RouteOnly;
 
@@ -201,7 +203,7 @@ public partial class CoreConfigV2rayService
         }
         else
         {
-            // PattN: drop "fakedns" that older builds persisted into the settings while FakeIP was on
+            // v2block: drop "fakedns" that older builds persisted into the settings while FakeIP was on
             inbound.sniffing.destOverride?.Remove("fakedns");
         }
 

@@ -86,7 +86,7 @@ public partial class DNSSettingViewModel : MyReactiveObject, ICloseable
         AddCommonHosts = item.AddCommonHosts ?? false;
         FakeIP = item.FakeIP ?? false;
         FakeIPRange = item.FakeIPRange ?? string.Empty;
-        // PattN: IPv6 FakeIP is on unless turned off (ConfigHandler)
+        // v2block: IPv6 FakeIP is on unless turned off (ConfigHandler)
         FakeIPv6 = item.FakeIPv6 ?? true;
         FakeIPv6Range = item.FakeIPv6Range ?? Global.FakeIPv6Ranges.First();
         BlockBindingQuery = item.BlockBindingQuery ?? false;
@@ -120,7 +120,7 @@ public partial class DNSSettingViewModel : MyReactiveObject, ICloseable
 
     private async Task SaveSettingAsync()
     {
-        // PattN: the IPv4 range is checked as the IPv6 one is
+        // v2block: the IPv4 range is checked as the IPv6 one is
         if (IsSimpleDNSEnabled && FakeIP
             && !FakeIPUtils.TryParseIPv4Range(FakeIPRange, out _, out _))
         {

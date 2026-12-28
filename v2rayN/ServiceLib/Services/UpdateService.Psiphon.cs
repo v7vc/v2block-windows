@@ -2,14 +2,14 @@ using System.Globalization;
 
 namespace ServiceLib.Services;
 
-// PattN: the Psiphon server list of the Aether core (design 2.11), beside the core and geo-file updates of UpdateService.cs
+// v2block: the Psiphon server list of the Aether core (design 2.11), beside the core and geo-file updates of UpdateService.cs
 public partial class UpdateService
 {
-    /// <summary>PattN: the name the check-update window gives the Psiphon server list.</summary>
+    /// <summary>v2block: the name the check-update window gives the Psiphon server list.</summary>
     public const string PsiphonServersName = "psiphon_servers";
 
     /// <summary>
-    /// PattN (design 2.11): downloads Psiphon's server list into a temporary file, through the local proxy when
+    /// v2block (design 2.11): downloads Psiphon's server list into a temporary file, through the local proxy when
     /// <paramref name="blProxy" /> is set and a core serves it, directly otherwise, as the geo files are, with the root
     /// store the settings name; takes its Last-Modified time as when it was published; and puts it in place of the list
     /// in use only once it is Psiphon's signed list with at least 50 entries. A broken download keeps the list in use, and
@@ -20,9 +20,9 @@ public partial class UpdateService
     {
         await UpdateFunc(false, string.Format(ResUI.MsgStartUpdating, PsiphonServersName));
         var proxy = blProxy ? await LocalSocksProxyAsync(cancellationToken) : null;
-        var chainPolicy = CertPemManager.Instance.BuildCertificateChainPolicy();
         var result = await PsiphonServersUpdate.RunAsync(
-            (url, file, since, ct) => PsiphonServersUpdate.DownloadAsync(proxy, url, file, since, ct, chainPolicy),
+            (url, file, since, ct) => PsiphonServersUpdate.DownloadAsync(proxy, url, file, since, ct,
+                CertPemManager.Instance.ValidateRemoteCertificate),
             Global.PsiphonServersUrl,
             AetherPaths.ActivePsiphonServersFile,
             Utils.GetTempPath(Utils.GetGuid()),
@@ -32,7 +32,7 @@ public partial class UpdateService
         return result;
     }
 
-    /// <summary>PattN: what the check-update window says of <paramref name="result" />.</summary>
+    /// <summary>v2block: what the check-update window says of <paramref name="result" />.</summary>
     public static string PsiphonServersMessage(PsiphonServersUpdateResult result)
     {
         var published = result.PublishedAtUtc?.ToLocalTime().ToString("yyyy-MM-dd HH:mm", CultureInfo.InvariantCulture) ?? "-";
@@ -46,7 +46,7 @@ public partial class UpdateService
     }
 
     /// <summary>
-    /// PattN: the local SOCKS proxy, when a core serves it, as DownloadService picks it for the geo files; null otherwise,
+    /// v2block: the local SOCKS proxy, when a core serves it, as DownloadService picks it for the geo files; null otherwise,
     /// and the download goes directly.
     /// </summary>
     private static async Task<IWebProxy?> LocalSocksProxyAsync(CancellationToken cancellationToken)

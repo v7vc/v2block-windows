@@ -1,8 +1,8 @@
 namespace ServiceLib.Services.CoreConfig;
 
 /// <summary>
-/// PattN: how Xray reaches an Aether core, and how what the core sends out leaves through Xray (design 2.7, 2.8;
-/// PattNG core/CoreConfigManager.kt and core/CoreOutboundBuilder.kt). An Aether profile's outbound is a SOCKS one to
+/// v2block: how Xray reaches an Aether core, and how what the core sends out leaves through Xray (design 2.7, 2.8;
+/// v2block core/CoreConfigManager.kt and core/CoreOutboundBuilder.kt). An Aether profile's outbound is a SOCKS one to
 /// its core on the loopback address. The core dials out through Xray's secondary-socks inbound, three ports above the
 /// Aether listen port, which a rule ahead of every other sends out by the outbound tagged exit-node: a freedom one with
 /// the profile's finalMask and dialMode, the outbound of the profile it names as its exit-node, or the hop on the entry
@@ -17,7 +17,7 @@ public partial class CoreConfigV2rayService
 
     /// <summary>
     /// The configuration of a short-lived Xray that a core of its own (a scan, a key run) dials out through (design
-    /// 2.6.5, PattNG AetherCoreManager.exitConfiguration): the secondary-socks inbound on <paramref name="port" />, the
+    /// 2.6.5, v2block AetherCoreManager.exitConfiguration): the secondary-socks inbound on <paramref name="port" />, the
     /// exit-node of <paramref name="exit" /> (see <see cref="BuildAetherExitOutbound" />) with the ECH outbound of a
     /// node linked as in a session, and the rule between them. The node is looked up in the context's
     /// <see cref="AetherBuild.ExitNodes" />, which the caller fills (CoreConfigContextBuilder.LookUpAetherExitNodeAsync).
@@ -65,7 +65,7 @@ public partial class CoreConfigV2rayService
 
             ApplyOutboundBindInterface();
             ApplyOutboundSendThrough();
-            var coreConfigContent = ApplyCustomOutboundReplace();
+            var coreConfigContent = JsonUtils.Serialize(ApplyCustomOutboundReplace(ApplyCompatPatch()));
             var echOutboundError = AppendEchOutbounds(ref coreConfigContent);
             if (echOutboundError != null)
             {
@@ -91,7 +91,7 @@ public partial class CoreConfigV2rayService
     #region outbounds
 
     /// <summary>
-    /// The outbound of the Aether profile being built (PattNG toOutboundAether): a SOCKS one to the core on the loopback
+    /// The outbound of the Aether profile being built (v2block toOutboundAether): a SOCKS one to the core on the loopback
     /// address, on the port it listens on, without mux, and without stream settings: no TLS, finalMask or dialMode,
     /// which belong to the exit-node the core's own traffic leaves by.
     /// </summary>
@@ -100,7 +100,6 @@ public partial class CoreConfigV2rayService
         outbound.protocol = Global.ProtocolTypes[EConfigType.Aether];
         outbound.settings.address = Global.Loopback;
         outbound.settings.port = AetherCore.Of(_node, AetherListenPort).Port;
-        FillOutboundMux(outbound);
         outbound.streamSettings = null;
     }
 
@@ -131,7 +130,7 @@ public partial class CoreConfigV2rayService
     }
 
     /// <summary>
-    /// The exit-node of a core that dials out through <paramref name="exit" /> (PattNG toOutboundAetherExit), tagged
+    /// The exit-node of a core that dials out through <paramref name="exit" /> (v2block toOutboundAetherExit), tagged
     /// exit-node: the outbound of the profile its node names, built as a proxy chain builds a hop and passing every name
     /// on as it is, whatever its profile sets, since a name Xray looked up for it would be asked of the DNS that reaches
     /// out through the core itself, which is not up yet when it needs the name; or else a freedom one with the finalMask,
@@ -219,7 +218,7 @@ public partial class CoreConfigV2rayService
 
     /// <summary>
     /// A latency test has no DNS: a name an outbound had Xray look up would be asked of the system's own resolver,
-    /// outside the tunnel the test measures (critique 7, PattNG trimOutboundsForSpeedtest). The Aether outbounds and the
+    /// outside the tunnel the test measures (critique 7, v2block trimOutboundsForSpeedtest). The Aether outbounds and the
     /// exit-node pass every name on as it is.
     /// </summary>
     private void TrimAetherOutboundsForTest()
@@ -585,7 +584,7 @@ public partial class CoreConfigV2rayService
     }
 
     /// <summary>
-    /// The one core the Aether outbounds of this configuration need (PattNG AetherDependency.of with aetherFailure and
+    /// The one core the Aether outbounds of this configuration need (v2block AetherDependency.of with aetherFailure and
     /// lacksChainHop): null with no Aether outbound at all, or with the localized <paramref name="failure" /> when one core
     /// cannot serve them: a refusal the builders recorded, a chain with two Aether hops, two Aether profiles with other
     /// settings, one tunnel that would dial out two ways, or a chain hop the core dials out through that was not built.
@@ -642,7 +641,7 @@ public partial class CoreConfigV2rayService
     /// <summary>
     /// Why the configuration <paramref name="content" />, as it is handed to Xray, cannot run beside its Aether core:
     /// the full-configuration template refused it (<see cref="ApplyAetherToTemplate" />), or an inbound of its own, a
-    /// template's among them, listens on a port the core listens on (PattNG CoreServiceManager): Xray would take the port
+    /// template's among them, listens on a port the core listens on (v2block CoreServiceManager): Xray would take the port
     /// first, and the Aether outbound would dial the configuration's own inbound, or the core could not open the HTTP proxy
     /// a command names there. The core is none then. Null when it can, or when no core runs.
     /// </summary>
@@ -665,14 +664,14 @@ public partial class CoreConfigV2rayService
     /// <summary>
     /// The full-configuration template takes the place of the generated inbounds and routing (design 2.7.7): the
     /// secondary-socks inbound and its rule go into the template's, unless an inbound of the template listens on that
-    /// port already, or a balancer or an observatory of the template picks the exit-node by its selector (PattNG
+    /// port already, or a balancer or an observatory of the template picks the exit-node by its selector (v2block
     /// AetherDependency.routeThroughXray), either of which refuses the configuration (<see cref="AetherBuild.Refuse" />):
     /// what such a balancer sends could leave by the exit-node, directly where it is a freedom one.
     /// </summary>
-    private void ApplyAetherToTemplate(JsonNode templateNode)
+    private void ApplyAetherToTemplate(JsonObject template)
     {
         var secondary = _coreConfig.inbounds?.FirstOrDefault(inbound => inbound.tag == Global.AetherSecondarySocksTag);
-        if (context.Aether.Core == null || secondary?.port is not { } port || templateNode is not JsonObject template)
+        if (context.Aether.Core == null || secondary?.port is not { } port)
         {
             return;
         }
@@ -709,7 +708,7 @@ public partial class CoreConfigV2rayService
 
     /// <summary>
     /// The first selector of the balancers of <paramref name="template" />, or of its observatories, that the tag of the
-    /// exit-node starts with (PattNG AetherDependency.exitNodeSelector): those pick the outbounds whose tags start with a
+    /// exit-node starts with (v2block AetherDependency.exitNodeSelector): those pick the outbounds whose tags start with a
     /// selector. Null when there is none.
     /// </summary>
     private static string? ExitNodeSelector(JsonObject template)
@@ -729,14 +728,14 @@ public partial class CoreConfigV2rayService
     }
 
     /// <summary>
-    /// <paramref name="configNode" /> with the command line of the Aether core first, as aetherCommand, the way the
+    /// <paramref name="config" /> with the command line of the Aether core first, as aetherCommand, the way the
     /// generated configuration has it, so that an exported configuration names its core (critique 14).
     /// </summary>
-    private JsonNode WithAetherCommandFirst(JsonNode configNode)
+    private JsonObject WithAetherCommandFirst(JsonObject config)
     {
-        if (context.Aether.Core is not { } core || configNode is not JsonObject config)
+        if (context.Aether.Core is not { } core)
         {
-            return configNode;
+            return config;
         }
         var ordered = new JsonObject { ["aetherCommand"] = core.Command };
         foreach (var (key, value) in config.ToList())
@@ -904,7 +903,6 @@ public partial class CoreConfigV2rayService
         _coreConfig.routing.rules ??= [];
         _coreConfig.routing.rules.Insert(0, new RulesItem4Ray
         {
-            type = "field",
             inboundTag = [UplinkDnsTag],
             outboundTag = Global.DirectTag,
         });
@@ -943,7 +941,6 @@ public partial class CoreConfigV2rayService
     {
         return new RulesItem4Ray
         {
-            type = "field",
             inboundTag = [Global.AetherSecondarySocksTag],
             outboundTag = Global.AetherExitNodeTag,
         };
@@ -952,7 +949,7 @@ public partial class CoreConfigV2rayService
     #endregion GenAether
 
     /// <summary>
-    /// PattN: where the Aether hop of a proxy chain stands, and what that changes in the chain (design 2.8, PattNG
+    /// v2block: where the Aether hop of a proxy chain stands, and what that changes in the chain (design 2.8, v2block
     /// handleProxyChainResolvedOutbound). The hops are those of the chain from the exit hop to the entry hop, as Xray
     /// dials them. The Aether hop dials through no hop by its outbound, which only reaches the core on the loopback
     /// address; the hop on its entry side carries the core's own traffic instead, as the outbound tagged exit-node, and

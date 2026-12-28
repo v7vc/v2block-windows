@@ -282,8 +282,8 @@ public partial class StatusBarViewModel : MyReactiveObject
 
         await TestServerAvailabilitySub(ResUI.Speedtesting);
 
-        // PattN: an Aether core still connecting is waited for within a test's budget, and reported rather than failed
-        // when it still connects or is gone by then (critique 20, PattNG measureV2rayDelay)
+        // v2block: an Aether core still connecting is waited for within a test's budget, and reported rather than failed
+        // when it still connects or is gone by then (critique 20, v2block measureV2rayDelay)
         if (await AetherCoreManager.Instance.AwaitTestableAsync() is { } aetherNotReady)
         {
             NoticeManager.Instance.SendMessageEx(aetherNotReady);

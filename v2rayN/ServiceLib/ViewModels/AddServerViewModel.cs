@@ -13,8 +13,7 @@ public partial class AddServerViewModel : MyReactiveObject, ICloseable
     [Reactive]
     public partial bool AllowInsecure { get; set; }
 
-    [Reactive]
-    public partial bool MuxEnabled { get; set; }
+    private bool _muxAutoEnabledByXdrive;
 
     [Reactive]
     public partial string TargetStrategy { get; set; }
@@ -151,7 +150,7 @@ public partial class AddServerViewModel : MyReactiveObject, ICloseable
     [Reactive]
     public partial int? KcpMtu { get; set; }
 
-    // PattN: finalMask, cipherSuites and dialMode as preset fields (design 3.3, PattNG PresetField): an arrow lists
+    // v2block: finalMask, cipherSuites and dialMode as preset fields (design 3.3, v2block PresetField): an arrow lists
     // ready-made values by name, and the name of the one a field holds shows with it. ProfileItem raises no change
     // notification, so a value a pick puts in would not reach the text box: the fields hold the text, and the save
     // writes it back.
@@ -161,7 +160,7 @@ public partial class AddServerViewModel : MyReactiveObject, ICloseable
 
     public PresetFieldViewModel DialModePreset { get; }
 
-    // PattN: sockopt.tcpUserTimeout in milliseconds, after dialMode; blank for none. The editor shows it only where the
+    // v2block: sockopt.tcpUserTimeout in milliseconds, after dialMode; blank for none. The editor shows it only where the
     // outbound connects over TCP (TcpUserTimeoutRule), and keeps it, unused, elsewhere.
     [Reactive]
     public partial int? TcpUserTimeout { get; set; }
@@ -192,6 +191,42 @@ public partial class AddServerViewModel : MyReactiveObject, ICloseable
 
     [Reactive]
     public partial string XdriveExtra { get; set; }
+
+    [Reactive]
+    public partial bool MuxEnabled4Ray { get; set; }
+
+    [Reactive]
+    public partial int? MuxMaxInnerConns4Ray { get; set; }
+
+    [Reactive]
+    public partial int? MuxXudpMaxInnerConns4Ray { get; set; }
+
+    [Reactive]
+    public partial string? MuxXudpProxyUDP4434Ray { get; set; }
+
+    [Reactive]
+    public partial int? MuxMaxReuseTimes4Ray { get; set; }
+
+    [Reactive]
+    public partial int? MuxXudpMaxReuseTimes4Ray { get; set; }
+
+    [Reactive]
+    public partial bool MuxEnabled4Box { get; set; }
+
+    [Reactive]
+    public partial string? MuxProtocol4Box { get; set; }
+
+    [Reactive]
+    public partial int? MuxMaxConnections4Box { get; set; }
+
+    [Reactive]
+    public partial int? MuxMinStreams4Box { get; set; }
+
+    [Reactive]
+    public partial int? MuxMaxStreams4Box { get; set; }
+
+    [Reactive]
+    public partial bool MuxPadding4Box { get; set; }
 
     public string TransportHeaderType
     {
@@ -364,7 +399,16 @@ public partial class AddServerViewModel : MyReactiveObject, ICloseable
                 }
                 if (network == nameof(ETransport.xdrive))
                 {
-                    MuxEnabled = true;
+                    if (!MuxEnabled4Ray)
+                    {
+                        MuxEnabled4Ray = true;
+                        _muxAutoEnabledByXdrive = true;
+                    }
+                }
+                else if (_muxAutoEnabledByXdrive)
+                {
+                    MuxEnabled4Ray = false;
+                    _muxAutoEnabledByXdrive = false;
                 }
                 this.RaisePropertyChanged(nameof(TransportHeaderType));
                 this.RaisePropertyChanged(nameof(TransportHost));
@@ -392,21 +436,34 @@ public partial class AddServerViewModel : MyReactiveObject, ICloseable
         {
             SelectedSource = JsonUtils.DeepCopy(profileItem);
         }
+
+        var muxExtra = SelectedSource?.GetMuxExtra() ?? new();
+        MuxEnabled4Ray = muxExtra.Xray?.Enabled ?? false;
+        MuxMaxInnerConns4Ray = muxExtra.Xray?.MaxInnerConns ?? _config.Mux4RayUIItem?.MaxInnerConns;
+        MuxXudpMaxInnerConns4Ray = muxExtra.Xray?.XudpMaxInnerConns ?? _config.Mux4RayUIItem?.XudpMaxInnerConns;
+        MuxXudpProxyUDP4434Ray = muxExtra.Xray?.XudpProxyUDP443 ?? _config.Mux4RayUIItem?.XudpProxyUDP443;
+        MuxMaxReuseTimes4Ray = muxExtra.Xray?.MaxReuseTimes ?? _config.Mux4RayUIItem?.MaxReuseTimes;
+        MuxXudpMaxReuseTimes4Ray = muxExtra.Xray?.XudpMaxReuseTimes ?? _config.Mux4RayUIItem?.XudpMaxReuseTimes;
+        MuxEnabled4Box = muxExtra.SingBox?.Enabled ?? false;
+        MuxProtocol4Box = muxExtra.SingBox?.Protocol ?? _config.Mux4SboxUIItem?.Protocol;
+        MuxMaxConnections4Box = muxExtra.SingBox?.MaxConnections ?? _config.Mux4SboxUIItem?.MaxConnections;
+        MuxMinStreams4Box = muxExtra.SingBox?.MinStreams ?? _config.Mux4SboxUIItem?.MinStreams;
+        MuxMaxStreams4Box = muxExtra.SingBox?.MaxStreams ?? _config.Mux4SboxUIItem?.MaxStreams;
+        MuxPadding4Box = muxExtra.SingBox?.Padding ?? _config.Mux4SboxUIItem?.Padding ?? false;
+
         CoreType = SelectedSource?.CoreType?.ToString();
         AllowInsecure = SelectedSource?.GetAllowInsecure() == true;
-        MuxEnabled = SelectedSource?.MuxEnabled == true;
         TargetStrategy = SelectedSource?.GetTargetStrategy() ?? Global.AsIs;
         Network = SelectedSource?.Network ?? Global.DefaultNetwork;
         Cert = SelectedSource?.Cert ?? string.Empty;
         CertSha = SelectedSource?.CertSha ?? string.Empty;
-        // PattN: the preset fields start with what the profile holds
+        // v2block: the preset fields start with what the profile holds
         FinalmaskPreset = new PresetFieldViewModel(FieldPresets.FinalMask, SelectedSource?.Finalmask);
         CipherSuitesPreset = new PresetFieldViewModel(FieldPresets.CipherSuites, SelectedSource?.CipherSuites);
         DialModePreset = new PresetFieldViewModel(FieldPresets.DialMode, SelectedSource?.DialMode);
         TcpUserTimeout = SelectedSource?.TcpUserTimeout is > 0 ? SelectedSource.TcpUserTimeout : null;
 
         var protocolExtra = SelectedSource?.GetProtocolExtra() ?? new();
-        var transport = SelectedSource?.GetTransportExtra() ?? new();
         Ports = protocolExtra.Ports ?? string.Empty;
         AlterId = int.TryParse(protocolExtra.AlterId, out var result) ? result : 0;
         Flow = protocolExtra.Flow ?? string.Empty;
@@ -437,6 +494,7 @@ public partial class AddServerViewModel : MyReactiveObject, ICloseable
         WarpPrivateKey = protocolExtra.WarpPrivateKey ?? string.Empty;
         WarpAddress = protocolExtra.WarpAddress ?? string.Empty;
 
+        var transport = SelectedSource?.GetTransportExtra() ?? new();
         RawHeaderType = transport.RawHeaderType ?? Global.None;
         Host = transport.Host ?? string.Empty;
         Path = transport.Path ?? string.Empty;
@@ -494,7 +552,7 @@ public partial class AddServerViewModel : MyReactiveObject, ICloseable
 
     private async Task SaveServerAsync()
     {
-        // PattN: what the preset fields hold, first, as the checks below read it; a blank field is the default, none
+        // v2block: what the preset fields hold, first, as the checks below read it; a blank field is the default, none
         SelectedSource.Finalmask = string.IsNullOrWhiteSpace(FinalmaskPreset.Text) ? string.Empty : FinalmaskPreset.Text;
         SelectedSource.CipherSuites = string.IsNullOrWhiteSpace(CipherSuitesPreset.Text) ? string.Empty : CipherSuitesPreset.Text;
         SelectedSource.DialMode = string.IsNullOrWhiteSpace(DialModePreset.Text) ? string.Empty : DialModePreset.Text;
@@ -554,14 +612,14 @@ public partial class AddServerViewModel : MyReactiveObject, ICloseable
             NoticeManager.Instance.Enqueue(ResUI.InvalidHttpOutboundHeaders);
             return;
         }
-        // PattN: the ECH outbound needs EchConfigList and a tag of its own
+        // v2block: the ECH outbound needs EchConfigList and a tag of its own
         var echOutboundError = NodeValidator.ValidateEchOutbound(SelectedSource);
         if (echOutboundError != null)
         {
             NoticeManager.Instance.Enqueue(echOutboundError);
             return;
         }
-        // PattN: TLS settings the Xray-core fork would not apply, or with which it would not connect (PattNG TlsSettingsCheck);
+        // v2block: TLS settings the Xray-core fork would not apply, or with which it would not connect (v2block TlsSettingsCheck);
         // the cipherSuites and curvePreferences rules only for a profile Xray runs (X1): the core chosen here, or the one the
         // settings give its type, as AppManager.GetCoreType finds it
         var runCore = CoreType.IsNullOrEmpty()
@@ -581,7 +639,6 @@ public partial class AddServerViewModel : MyReactiveObject, ICloseable
         }
         SelectedSource.CoreType = CoreType.IsNullOrEmpty() ? null : Enum.Parse<ECoreType>(CoreType);
         SelectedSource.AllowInsecure = AllowInsecure ? Global.StringTrue : Global.StringFalse;
-        SelectedSource.MuxEnabled = MuxEnabled;
         SelectedSource.TargetStrategy = TargetStrategy ?? string.Empty;
         SelectedSource.TargetStrategy = SelectedSource.GetTargetStrategy() ?? string.Empty;
         SelectedSource.Cert = Cert.IsNullOrEmpty() ? string.Empty : Cert;
@@ -591,29 +648,6 @@ public partial class AddServerViewModel : MyReactiveObject, ICloseable
             Network = Global.DefaultNetwork;
         }
         SelectedSource.Network = Network;
-
-        var transport = new TransportExtraItem
-        {
-            RawHeaderType = RawHeaderType.NullIfEmpty(),
-            Host = Host.NullIfEmpty(),
-            Path = Path.NullIfEmpty(),
-            XhttpMode = XhttpMode.NullIfEmpty(),
-            XhttpExtra = XhttpExtra.NullIfEmpty(),
-            GrpcAuthority = GrpcAuthority.NullIfEmpty(),
-            GrpcServiceName = GrpcServiceName.NullIfEmpty(),
-            GrpcMode = GrpcMode.NullIfEmpty(),
-            KcpHeaderType = KcpHeaderType.NullIfEmpty(),
-            KcpSeed = KcpSeed.NullIfEmpty(),
-            KcpMtu = KcpMtu > 0 ? KcpMtu : null,
-            XdriveService = XdriveService.NullIfEmpty(),
-            XdriveRemoteFolder = XdriveRemoteFolder.NullIfEmpty(),
-            XdriveSecrets = XdriveSecrets.NullIfEmpty(),
-            XdriveS3Endpoint = XdriveS3Endpoint.NullIfEmpty(),
-            XdriveS3Region = XdriveS3Region.NullIfEmpty(),
-            XdriveS3Bucket = XdriveS3Bucket.NullIfEmpty(),
-            XdriveS3PathStyle = XdriveS3PathStyle,
-            XdriveExtra = XdriveExtra.NullIfEmpty(),
-        };
 
         SelectedSource.SetProtocolExtra(SelectedSource.GetProtocolExtra() with
         {
@@ -647,7 +681,49 @@ public partial class AddServerViewModel : MyReactiveObject, ICloseable
             WarpPrivateKey = WarpPrivateKey.NullIfEmpty(),
             WarpAddress = WarpAddress.NullIfEmpty(),
         });
-        SelectedSource.SetTransportExtra(transport);
+        SelectedSource.SetTransportExtra(new TransportExtraItem
+        {
+            RawHeaderType = RawHeaderType.NullIfEmpty(),
+            Host = Host.NullIfEmpty(),
+            Path = Path.NullIfEmpty(),
+            XhttpMode = XhttpMode.NullIfEmpty(),
+            XhttpExtra = XhttpExtra.NullIfEmpty(),
+            GrpcAuthority = GrpcAuthority.NullIfEmpty(),
+            GrpcServiceName = GrpcServiceName.NullIfEmpty(),
+            GrpcMode = GrpcMode.NullIfEmpty(),
+            KcpHeaderType = KcpHeaderType.NullIfEmpty(),
+            KcpSeed = KcpSeed.NullIfEmpty(),
+            KcpMtu = KcpMtu > 0 ? KcpMtu : null,
+            XdriveService = XdriveService.NullIfEmpty(),
+            XdriveRemoteFolder = XdriveRemoteFolder.NullIfEmpty(),
+            XdriveSecrets = XdriveSecrets.NullIfEmpty(),
+            XdriveS3Endpoint = XdriveS3Endpoint.NullIfEmpty(),
+            XdriveS3Region = XdriveS3Region.NullIfEmpty(),
+            XdriveS3Bucket = XdriveS3Bucket.NullIfEmpty(),
+            XdriveS3PathStyle = XdriveS3PathStyle,
+            XdriveExtra = XdriveExtra.NullIfEmpty()
+        });
+        SelectedSource.SetMuxExtra(new()
+        {
+            Xray = new()
+            {
+                Enabled = MuxEnabled4Ray,
+                MaxInnerConns = MuxMaxInnerConns4Ray,
+                XudpMaxInnerConns = MuxXudpMaxInnerConns4Ray,
+                XudpProxyUDP443 = MuxXudpProxyUDP4434Ray.NullIfEmpty(),
+                MaxReuseTimes = MuxMaxReuseTimes4Ray,
+                XudpMaxReuseTimes = MuxXudpMaxReuseTimes4Ray,
+            },
+            SingBox = new()
+            {
+                Enabled = MuxEnabled4Box,
+                Protocol = MuxProtocol4Box.NullIfEmpty(),
+                MaxConnections = MuxMaxConnections4Box,
+                MinStreams = MuxMinStreams4Box,
+                MaxStreams = MuxMaxStreams4Box,
+                Padding = MuxPadding4Box,
+            }
+        });
 
         if (await ConfigDbHandler.AddServer(SelectedSource) == 0)
         {

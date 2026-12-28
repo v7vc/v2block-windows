@@ -1,9 +1,9 @@
 namespace ServiceLib.ViewModels;
 
-// PattN: fork-only file, the log panel of the Aether pages (PattNG ServerAetherActivity AetherLogPanel, AetherLogEntry).
+// v2block: fork-only file, the log panel of the Aether pages (v2block ServerAetherActivity AetherLogPanel, AetherLogEntry).
 
 /// <summary>
-/// A line of the log of an Aether page (PattNG AetherLogEntry): its <paramref name="Id" />, which only grows, its
+/// A line of the log of an Aether page (v2block AetherLogEntry): its <paramref name="Id" />, which only grows, its
 /// <paramref name="Priority" />, its <paramref name="Text" />, and whether it is the page's <paramref name="Own" /> word
 /// (a resource) rather than the core's output.
 /// </summary>
@@ -26,7 +26,7 @@ public sealed record AetherLogEntry(long Id, AetherLogPriority Priority, string 
 /// </summary>
 public class AetherLogViewModel(string emptyText)
 {
-    /// <summary>How many lines the log keeps (PattNG LOG_CAPACITY).</summary>
+    /// <summary>How many lines the log keeps (v2block LOG_CAPACITY).</summary>
     public const int Capacity = 500;
 
     private readonly SynchronizationContext? _ui = SynchronizationContext.Current;
@@ -48,7 +48,7 @@ public class AetherLogViewModel(string emptyText)
     }
 
     /// <summary>
-    /// Adds a line of the core's output, without its header and at its own level (PattNG appendOutput); a line with no
+    /// Adds a line of the core's output, without its header and at its own level (v2block appendOutput); a line with no
     /// message left is dropped.
     /// </summary>
     public void AppendOutput(string line)

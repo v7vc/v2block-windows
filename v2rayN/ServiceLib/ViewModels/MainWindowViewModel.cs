@@ -15,6 +15,7 @@ public partial class MainWindowViewModel : MyReactiveObject
     public ClashConnectionsViewModel ClashConnectionsViewModel { get; } = new();
     public CheckUpdateViewModel CheckUpdateViewModel { get; } = new();
     public BackupAndRestoreViewModel BackupAndRestoreViewModel { get; } = new();
+    public SubscriptionWorkflowViewModel SubscriptionWorkflowViewModel { get; }
     public StatusBarViewModel StatusBarViewModel { get; } = StatusBarViewModel.Instance;
 
     #region Menu
@@ -34,10 +35,10 @@ public partial class MainWindowViewModel : MyReactiveObject
     public ReactiveCommand<RxVoid, RxVoid> AddNaiveServerCmd { get; }
     public ReactiveCommand<RxVoid, RxVoid> AddMasqueServerCmd { get; }
 
-    // PattN: "Add Aether config manually" (design 3.5)
+    // v2block: "Add Aether config manually" (design 3.5)
     public ReactiveCommand<RxVoid, RxVoid> AddAetherServerCmd { get; }
 
-    // PattN: the WARP keys window, beside "Add Aether config manually" (design 3.4)
+    // v2block: the WARP keys window, beside "Add Aether config manually" (design 3.4)
     public ReactiveCommand<RxVoid, RxVoid> AetherKeysCmd { get; }
 
     public ReactiveCommand<RxVoid, RxVoid> AddCustomServerCmd { get; }
@@ -101,6 +102,7 @@ public partial class MainWindowViewModel : MyReactiveObject
         _config = ConfigTextHandler.Config;
         BlIsWindows = Utils.IsWindows();
         MainGirdOrientation = _config.UiItem.MainGirdOrientation;
+        SubscriptionWorkflowViewModel = new SubscriptionWorkflowViewModel(ProfilesViewModel);
 
         #region WhenAnyValue && ReactiveCommand
 
@@ -153,12 +155,12 @@ public partial class MainWindowViewModel : MyReactiveObject
         {
             await AddServerAsync(EConfigType.MASQUE);
         });
-        // PattN: "Add Aether config manually" (design 3.5)
+        // v2block: "Add Aether config manually" (design 3.5)
         AddAetherServerCmd = ReactiveCommand.CreateFromTask(async () =>
         {
             await AddServerAsync(EConfigType.Aether);
         });
-        // PattN: the WARP keys window, which preselects nothing (design 3.4)
+        // v2block: the WARP keys window, which preselects nothing (design 3.4)
         AetherKeysCmd = ReactiveCommand.CreateFromTask(async () =>
         {
             await AppManager.Instance.WindowDialog.ShowDialogAsync(new AetherKeysViewModel());
@@ -478,7 +480,7 @@ public partial class MainWindowViewModel : MyReactiveObject
             var addGroupServerViewModel = new AddGroupServerViewModel(item);
             ret = await AppManager.Instance.WindowDialog.ShowDialogAsync(addGroupServerViewModel);
         }
-        // PattN: an Aether profile has an editor of its own (design 3.1)
+        // v2block: an Aether profile has an editor of its own (design 3.1)
         else if (eConfigType == EConfigType.Aether)
         {
             var addServerAetherViewModel = new AddServerAetherViewModel(item);
@@ -727,11 +729,11 @@ public partial class MainWindowViewModel : MyReactiveObject
                 await SysProxyHandler.UpdateSysProxy(_config, false);
                 await Task.Delay(1000);
             });
-            // PattN: the Aether core of the configuration is tested once it carries traffic (design 2.6.4)
+            // v2block: the Aether core of the configuration is tested once it carries traffic (design 2.6.4)
             var aetherSession = AetherCoreManager.Instance.Session;
             RxSchedulers.MainThreadScheduler.Schedule(async () =>
             {
-                // PattN
+                // v2block
                 if (aetherSession != null && !await AwaitAetherSessionAsync(aetherSession))
                 {
                     return;
@@ -804,10 +806,10 @@ public partial class MainWindowViewModel : MyReactiveObject
     }
 
     /// <summary>
-    /// PattN: waits for the Aether session to carry traffic, round after round while it lives, since a scan may take
-    /// minutes (design 2.6.4, PattNG announceAetherWarmUp); false when it ended or was replaced meanwhile. A core that
+    /// v2block: waits for the Aether session to carry traffic, round after round while it lives, since a scan may take
+    /// minutes (design 2.6.4, v2block announceAetherWarmUp); false when it ended or was replaced meanwhile. A core that
     /// exits on its own is reported by CoreManager, which stops the cores then; the status bar, which said the core was
-    /// connecting, says in the core's words that it stopped (PattNG MSG_STATE_START_FAILURE). A session replaced or
+    /// connecting, says in the core's words that it stopped (v2block MSG_STATE_START_FAILURE). A session replaced or
     /// stopped leaves the status bar to the load or the stop that did it.
     /// </summary>
     private async Task<bool> AwaitAetherSessionAsync(AetherSession session)

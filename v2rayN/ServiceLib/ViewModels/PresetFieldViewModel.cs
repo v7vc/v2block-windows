@@ -1,9 +1,9 @@
 namespace ServiceLib.ViewModels;
 
-// PattN: fork-only file, the preset fields of PattNG's editors (ui/server/PresetFields.kt), shared by the views of both UIs.
+// v2block: fork-only file, the preset fields of v2block's editors (ui/server/PresetFields.kt), shared by the views of both UIs.
 
 /// <summary>
-/// PattN: a text field with an arrow that lists ready-made values by name (design 3.3, PattNG PresetField), for a
+/// v2block: a text field with an arrow that lists ready-made values by name (design 3.3, v2block PresetField), for a
 /// setting whose value can be too long to list, such as a finalMask or cipherSuites. A pick puts its value in the field,
 /// which stays free to edit, so what is saved is the pick as edited, and the name of the value the field holds shows
 /// under it (<see cref="HeldName" />). Only the arrow opens the list, so a click in the text only moves the caret, and a

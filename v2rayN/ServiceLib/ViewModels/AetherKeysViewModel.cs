@@ -1,6 +1,6 @@
 namespace ServiceLib.ViewModels;
 
-// PattN: fork-only file, the WARP keys window (design 3.4; PattNG ui/server/AetherKeysViewModel.kt and
+// v2block: fork-only file, the WARP keys window (design 3.4; v2block ui/server/AetherKeysViewModel.kt and
 // ServerAetherKeysActivity.kt).
 
 /// <summary>One of the kinds of keys the WARP keys window can get, with whether it is the one chosen.</summary>
@@ -22,7 +22,7 @@ public partial class AetherKeyKindOption : ReactiveObject
 }
 
 /// <summary>
-/// PattN: the window that gets new WARP keys (design 3.4, PattNG AetherKeysViewModel): its settings, which are its own and
+/// v2block: the window that gets new WARP keys (design 3.4, v2block AetherKeysViewModel): its settings, which are its own and
 /// no profile's (<see cref="AetherKeysSettings" />, kept in <see cref="Config.AetherItem" />), the run of the core that
 /// registers the keys, and the log of that run and of the keys in use. Each change of a setting is saved as it is made;
 /// one that changes nothing saves nothing. What a run was started with stays on show while it runs.
@@ -59,7 +59,7 @@ public partial class AetherKeysViewModel : MyReactiveObject
         FinalMask = new PresetFieldViewModel(FieldPresets.FinalMask, Settings.FinalMask);
         DialMode = new PresetFieldViewModel(FieldPresets.DialMode, Settings.DialMode);
         Log = new AetherLogViewModel(ResUI.TbAetherKeysLogEmpty);
-        // Until the core folder is read, as PattNG: the note that it is missing shows only once it is known to be.
+        // Until the core folder is read, as v2block: the note that it is missing shows only once it is known to be.
         CoreAvailable = true;
         // A session that runs as the window opens; one that starts or ends later is followed through SessionChanged.
         SessionProtocol = _source.SessionProtocol;
@@ -109,7 +109,7 @@ public partial class AetherKeysViewModel : MyReactiveObject
     /// <summary>The settings of the window as they are now; each field below shows one of them.</summary>
     public AetherKeysSettings Settings { get; private set; }
 
-    #region fields, in PattNG's order
+    #region fields, in v2block's order
 
     /// <summary>The kinds of keys, one radio each: every key, then each protocol's.</summary>
     public IReadOnlyList<AetherKeyKindOption> KindOptions { get; }
@@ -120,21 +120,21 @@ public partial class AetherKeysViewModel : MyReactiveObject
         set => Update(settings => settings with { Kind = value ?? AetherKeyKind.AllKeys });
     }
 
-    /// <summary>The API address (PattNG enrollAddress); blank, the core's own.</summary>
+    /// <summary>The API address (v2block enrollAddress); blank, the core's own.</summary>
     public string ApiAddress
     {
         get => Settings.EnrollAddress;
         set => Update(settings => settings with { EnrollAddress = value ?? string.Empty });
     }
 
-    /// <summary>The server name of the calls to the WARP API (PattNG apiSni); blank, the core's own.</summary>
+    /// <summary>The server name of the calls to the WARP API (v2block apiSni); blank, the core's own.</summary>
     public string ApiSni
     {
         get => Settings.ApiSni;
         set => Update(settings => settings with { ApiSni = value ?? string.Empty });
     }
 
-    /// <summary>The HTTP host of the calls to the WARP API (PattNG apiHost); blank, the core's own.</summary>
+    /// <summary>The HTTP host of the calls to the WARP API (v2block apiHost); blank, the core's own.</summary>
     public string ApiHost
     {
         get => Settings.ApiHost;
@@ -214,7 +214,7 @@ public partial class AetherKeysViewModel : MyReactiveObject
 
     /// <summary>
     /// The command box: the command written by hand, or the one the settings build while there is none. The built one
-    /// typed back is no command of its own: the settings make the command again (PattNG setCommand).
+    /// typed back is no command of its own: the settings make the command again (v2block setCommand).
     /// </summary>
     public string CommandText
     {
@@ -231,14 +231,14 @@ public partial class AetherKeysViewModel : MyReactiveObject
         }
     }
 
-    #endregion fields, in PattNG's order
+    #endregion fields, in v2block's order
 
     #region lists
 
     public IReadOnlyList<string> FingerprintLabels { get; } = AetherLabels.Fingerprints;
 
     /// <summary>
-    /// What the API address, server name and host offer to pick (PattNG aether_api_name_options): first default, as the
+    /// What the API address, server name and host offer to pick (v2block aether_api_name_options): first default, as the
     /// list of a preset field has it, whose value blanks the field and so leaves it to the core, then the two names of the
     /// API, each its own value.
     /// </summary>
@@ -290,7 +290,7 @@ public partial class AetherKeysViewModel : MyReactiveObject
     #region run
 
     /// <summary>
-    /// Gets new keys as the settings say (PattNG getKeys): registers them with a run of the core, which dials out through
+    /// Gets new keys as the settings say (v2block getKeys): registers them with a run of the core, which dials out through
     /// the exit-node of the settings, and puts them in place of the keys in use once all of them are ready. Settings
     /// that cannot run are told, and nothing runs; a session that uses one of those keys keeps them, the other keys can
     /// change under it. Ignored while a run goes on. Over once the run is: the core, and the exit it dialled out through,
@@ -368,7 +368,7 @@ public partial class AetherKeysViewModel : MyReactiveObject
     }
 
     /// <summary>
-    /// Stops getting new keys (PattNG cancel): the core that registers them ends, with whatever it started, and until then
+    /// Stops getting new keys (v2block cancel): the core that registers them ends, with whatever it started, and until then
     /// the run shows as going on. The keys in use stay, unless every new key was ready already.
     /// </summary>
     public void Cancel()
@@ -389,7 +389,7 @@ public partial class AetherKeysViewModel : MyReactiveObject
     }
 
     /// <summary>
-    /// Ends what the window runs once it is closed (PattNG: the view model's scope ends with the page): a run is
+    /// Ends what the window runs once it is closed (v2block: the view model's scope ends with the page): a run is
     /// cancelled, and the session no longer followed.
     /// </summary>
     public void OnClosed()
@@ -402,7 +402,7 @@ public partial class AetherKeysViewModel : MyReactiveObject
         }
     }
 
-    /// <summary>What tells the user why settings cannot run (PattNG messageOf); the finalMask is named by its label, as the editor names it.</summary>
+    /// <summary>What tells the user why settings cannot run (v2block messageOf); the finalMask is named by its label, as the editor names it.</summary>
     public static string MessageOf(AetherKeysProblem problem)
     {
         return problem switch
@@ -418,7 +418,7 @@ public partial class AetherKeysViewModel : MyReactiveObject
         };
     }
 
-    /// <summary>The log line of <paramref name="key" />, named after its file: its device and addresses, or that there is none yet (PattNG keyLine).</summary>
+    /// <summary>The log line of <paramref name="key" />, named after its file: its device and addresses, or that there is none yet (v2block keyLine).</summary>
     public static string KeyLine(AetherKey key)
     {
         return key.File switch

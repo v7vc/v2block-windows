@@ -131,7 +131,7 @@ public partial class CoreConfigSingboxService(CoreConfigContext context)
                     {
                         continue;
                     }
-                    // PattN: never a port the Aether core may take: the session's or a latency test's core may need it
+                    // v2block: never a port the Aether core may take: the session's or a latency test's core may need it
                     if (AetherPorts.IsReserved(k, AetherPorts.ListenPortOf(_config.CoreBasicItem.AetherListenPort)))
                     {
                         continue;
@@ -176,7 +176,8 @@ public partial class CoreConfigSingboxService(CoreConfigContext context)
             ApplyOutboundBindInterface();
             ApplyOutboundSendThrough();
             ret.Success = true;
-            ret.Data = ApplyCustomOutboundReplace();
+            var coreConfigObject = ApplyCompatPatch();
+            ret.Data = ApplyCustomOutboundReplace(coreConfigObject);
             return ret;
         }
         catch (Exception ex)
@@ -238,7 +239,8 @@ public partial class CoreConfigSingboxService(CoreConfigContext context)
 
             ret.Msg = string.Format(ResUI.SuccessfulConfiguration, "");
             ret.Success = true;
-            ret.Data = ApplyCustomOutboundReplace();
+            var coreConfigObject = ApplyCompatPatch();
+            ret.Data = ApplyCustomOutboundReplace(coreConfigObject);
             return ret;
         }
         catch (Exception ex)
@@ -250,4 +252,19 @@ public partial class CoreConfigSingboxService(CoreConfigContext context)
     }
 
     #endregion public gen function
+
+    private string ApplyFinalConfigModifiers()
+    {
+        ApplyOutboundBindInterface();
+        ApplyOutboundSendThrough();
+
+        var coreConfigObject = ApplyCompatPatch();
+
+        coreConfigObject = ApplyCustomOutboundReplace(coreConfigObject);
+
+        coreConfigObject = ApplyFullConfigTemplate(coreConfigObject);
+
+        return JsonUtils.Serialize(coreConfigObject);
+    }
+
 }

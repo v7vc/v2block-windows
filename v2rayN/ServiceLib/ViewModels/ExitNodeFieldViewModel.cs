@@ -1,10 +1,10 @@
 namespace ServiceLib.ViewModels;
 
-// PattN: fork-only file, the exit-node field of the Aether editor and the WARP keys window (PattNG ui/server/ExitNodeField.kt).
+// v2block: fork-only file, the exit-node field of the Aether editor and the WARP keys window (v2block ui/server/ExitNodeField.kt).
 
 /// <summary>
-/// PattN: the exit-node an Aether core dials out through, in the Aether editor and the WARP keys window alike (design
-/// 3.2.2 row 15, PattNG ExitNodeField): freedom, the default, with the finalMask and the dialMode set beside it, or a
+/// v2block: the exit-node an Aether core dials out through, in the Aether editor and the WARP keys window alike (design
+/// 3.2.2 row 15, v2block ExitNodeField): freedom, the default, with the finalMask and the dialMode set beside it, or a
 /// profile Xray can build as a chain hop, chosen by its name, whose outbound then is the exit-node
 /// (<see cref="AetherExit.Node" />). The list shows freedom first, then each name once
 /// (<see cref="AetherExitNodes.DistinctLabels" />); a name no profile has any more, or several have, shows with the

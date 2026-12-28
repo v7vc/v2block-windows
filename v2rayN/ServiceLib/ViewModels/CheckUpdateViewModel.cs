@@ -58,7 +58,7 @@ public partial class CheckUpdateViewModel : MyReactiveObject
                         .ToList();
 
         models.Add(GetGeoFileCheckUpdateModel());
-        // PattN: the Psiphon server list of the Aether core, only where an Aether core is offered (critique 28)
+        // v2block: the Psiphon server list of the Aether core, only where an Aether core is offered (critique 28)
         if (models.Any(t => t.CoreType == ECoreType.aether))
         {
             models.Add(GetPsiphonServersCheckUpdateModel());
@@ -108,7 +108,7 @@ public partial class CheckUpdateViewModel : MyReactiveObject
     }
 
     /// <summary>
-    /// PattN (design 3.6): the row of the Psiphon server list, psiphon_servers. It has no core type, as the geo files'
+    /// v2block (design 3.6): the row of the Psiphon server list, psiphon_servers. It has no core type, as the geo files'
     /// row has none, so its flag tells the two apart. A list of rows saved before it existed leaves it unselected
     /// (critique 26, accepted).
     /// </summary>
@@ -173,7 +173,7 @@ public partial class CheckUpdateViewModel : MyReactiveObject
                 continue;
             }
 
-            // PattN: the Psiphon server list is checked only by downloading it, as the geo files are (design 3.6); its
+            // v2block: the Psiphon server list is checked only by downloading it, as the geo files are (design 3.6); its
             // row has no core type, which UpdateView takes for the geo files' row
             if (item.IsPsiphonServers)
             {
@@ -217,7 +217,7 @@ public partial class CheckUpdateViewModel : MyReactiveObject
             .Select(x => new CheckUpdateModel()
             {
                 CoreType = x.CoreType,
-                IsPsiphonServers = x.IsPsiphonServers, // PattN: told apart from the geo files' row, as neither has a core type
+                IsPsiphonServers = x.IsPsiphonServers, // v2block: told apart from the geo files' row, as neither has a core type
                 IsGeoFile = x.IsGeoFile
             })
             .ToList();
@@ -231,7 +231,7 @@ public partial class CheckUpdateViewModel : MyReactiveObject
                 continue;
             }
 
-            // PattN: the Psiphon server list (design 3.6), on a row of its own: UpdateView takes a row without a core
+            // v2block: the Psiphon server list (design 3.6), on a row of its own: UpdateView takes a row without a core
             // type for the geo files' row
             if (item.IsPsiphonServers)
             {
@@ -264,10 +264,10 @@ public partial class CheckUpdateViewModel : MyReactiveObject
         await UpdateFinished();
     }
 
-    // PattN: isPsiphonServers names the Psiphon server list's row, which has no core type, as the geo files' row has none
+    // v2block: isPsiphonServers names the Psiphon server list's row, which has no core type, as the geo files' row has none
     private void UpdatedPlusPlus(ECoreType? coreType, string fileName, bool isPsiphonServers = false)
     {
-        // PattN: matched by the flag as well, so that neither of the two rows without a core type finishes the other
+        // v2block: matched by the flag as well, so that neither of the two rows without a core type finishes the other
         var item = RowOf(_lstUpdated, coreType, isPsiphonServers);
         if (item == null)
         {
@@ -281,7 +281,7 @@ public partial class CheckUpdateViewModel : MyReactiveObject
     }
 
     /// <summary>
-    /// PattN: the row of <paramref name="rows" /> that <paramref name="coreType" /> names, or that of the Psiphon server
+    /// v2block: the row of <paramref name="rows" /> that <paramref name="coreType" /> names, or that of the Psiphon server
     /// list when <paramref name="isPsiphonServers" /> is set; with no core type and without the flag, the geo files' row.
     /// The geo files' row and the Psiphon server list's row both have no core type, so the flag tells them apart.
     /// </summary>
@@ -291,7 +291,7 @@ public partial class CheckUpdateViewModel : MyReactiveObject
     }
 
     /// <summary>
-    /// PattN (design 2.11, 3.6): downloads the Psiphon server list in place of the one in use, once it is Psiphon's
+    /// v2block (design 2.11, 3.6): downloads the Psiphon server list in place of the one in use, once it is Psiphon's
     /// signed list; no core is stopped for it (critique 16). Its row finishes whatever came of it, as the geo files' does.
     /// </summary>
     private async Task CheckUpdatePsiphonServers()
@@ -370,7 +370,7 @@ public partial class CheckUpdateViewModel : MyReactiveObject
 
     private async Task UpdateFinished()
     {
-        // PattN: a new Psiphon server list alone stops no core and reloads nothing: the next core start unpacks it (critique 16)
+        // v2block: a new Psiphon server list alone stops no core and reloads nothing: the next core start unpacks it (critique 16)
         if (!UpdateRestartsCores(_lstUpdated))
         {
             return;
@@ -392,7 +392,7 @@ public partial class CheckUpdateViewModel : MyReactiveObject
     }
 
     /// <summary>
-    /// PattN (critique 16): whether the rows of an update, <paramref name="updated" />, need the cores stopped while files
+    /// v2block (critique 16): whether the rows of an update, <paramref name="updated" />, need the cores stopped while files
     /// are replaced and reloaded afterwards: every row does but that of the Psiphon server list, which no running core reads
     /// (the next core start unpacks it, design 2.11).
     /// </summary>
@@ -453,10 +453,10 @@ public partial class CheckUpdateViewModel : MyReactiveObject
 
     private async Task UpgradeCore()
     {
-        // PattN: the stop asked for before the upgrade ends the Aether session before Xray; it is waited for here, so
+        // v2block: the stop asked for before the upgrade ends the Aether session before Xray; it is waited for here, so
         // that no core's file is still held when it is replaced
         await CoreManager.Instance.CoreStop();
-        // PattN: and every other Aether process, held off until the files are in place: a scan, a key run or a latency
+        // v2block: and every other Aether process, held off until the files are in place: a scan, a key run or a latency
         // test runs a core and an Xray of its own, whose files Windows keeps locked (critique 17)
         await using var aetherHold = await AetherCoreManager.Instance.HoldAsync();
         foreach (var item in _lstUpdated)
@@ -465,7 +465,7 @@ public partial class CheckUpdateViewModel : MyReactiveObject
             {
                 continue;
             }
-            // PattN: the Psiphon server list is in place as soon as it is downloaded; there is nothing to unpack
+            // v2block: the Psiphon server list is in place as soon as it is downloaded; there is nothing to unpack
             if (item.IsPsiphonServers)
             {
                 continue;
@@ -477,7 +477,7 @@ public partial class CheckUpdateViewModel : MyReactiveObject
                 continue;
             }
 
-            // PattN: the Aether core's archive holds three programs, two of them in a pt/ folder
+            // v2block: the Aether core's archive holds three programs, two of them in a pt/ folder
             if (item.CoreType == ECoreType.aether)
             {
                 await UpgradeAetherCore(fileName);
@@ -487,7 +487,7 @@ public partial class CheckUpdateViewModel : MyReactiveObject
             var coreTypeStr = item.CoreType?.ToString() ?? "";
             var toPath = Utils.GetBinPath("", coreTypeStr);
 
-            // PattN: on Windows Xray runs from its copy p-xray-p.exe, which changes with xray.exe: first xray.exe is
+            // v2block: on Windows Xray runs from its copy p-xray-p.exe, which changes with xray.exe: first xray.exe is
             // replaced, then copied over p-xray-p.exe, in one hold in which no Xray starts; and only while no Xray runs from
             // the copy, as a speed or latency test the stop above does not end: otherwise neither file is replaced, and the
             // row says so
@@ -533,7 +533,7 @@ public partial class CheckUpdateViewModel : MyReactiveObject
                 }
             }
 
-            // PattN: the new xray.exe is copied over p-xray-p.exe (see above)
+            // v2block: the new xray.exe is copied over p-xray-p.exe (see above)
             var outcome = ResUI.MsgUpdateV2rayCoreSuccessfully;
             if (xrayFiles != null
                 && CoreInfoManager.Instance.FindInstalledXray() is { } xrayExe
@@ -551,7 +551,7 @@ public partial class CheckUpdateViewModel : MyReactiveObject
     }
 
     /// <summary>
-    /// PattN: puts the programs of a downloaded Aether archive into bin/aether, flat, with the archive's LICENSES folder
+    /// v2block: puts the programs of a downloaded Aether archive into bin/aether, flat, with the archive's LICENSES folder
     /// when it has one (AetherBinaries.Extract), and gives the programs their execute bits outside Windows. A failure is
     /// shown on the row of the core alone, and the other rows are installed as usual. Every
     /// Aether process (the session's core, and those of scans, latency tests and WARP-key runs) is gone by then and none
@@ -600,7 +600,7 @@ public partial class CheckUpdateViewModel : MyReactiveObject
     }
 
     /// <summary>
-    /// PattN: shows <paramref name="msg" /> on the row of the Psiphon server list, which UpdateView cannot reach: a row
+    /// v2block: shows <paramref name="msg" /> on the row of the Psiphon server list, which UpdateView cannot reach: a row
     /// without a core type is the geo files' row there.
     /// </summary>
     private async Task UpdatePsiphonServersView(string msg)
@@ -622,7 +622,7 @@ public partial class CheckUpdateViewModel : MyReactiveObject
 
     public async Task UpdateViewResult(CheckUpdateModel model)
     {
-        // PattN: the Psiphon server list's row is matched by its flag as well, as it has no core type either
+        // v2block: the Psiphon server list's row is matched by its flag as well, as it has no core type either
         var found = CheckUpdateModels.FirstOrDefault(t => t.CoreType == model.CoreType && t.IsGeoFile == model.IsGeoFile && t.IsPsiphonServers == model.IsPsiphonServers);
         if (found == null)
         {

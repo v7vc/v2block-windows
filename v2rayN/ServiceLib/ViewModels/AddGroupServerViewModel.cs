@@ -243,7 +243,7 @@ public partial class AddGroupServerViewModel : MyReactiveObject, ICloseable
 
         var protocolExtra = GetUpdatedProtocolExtra();
 
-        // PattN: sing-box runs no Aether profile, and a chain can have one, a profile picked twice counted twice
+        // v2block: sing-box runs no Aether profile, and a chain can have one, a profile picked twice counted twice
         var aetherProblem = AetherMembers.SaveProblem(SelectedSource.ConfigType, SelectedSource.CoreType.Value,
             await AetherMembers.EditorMembersAsync(ChildItemsObs, protocolExtra));
         if (aetherProblem != null)

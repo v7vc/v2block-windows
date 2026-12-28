@@ -2,18 +2,8 @@ namespace ServiceLib.Services.CoreConfig;
 
 public partial class CoreConfigV2rayService
 {
-    private string ApplyFinalConfigModifiers()
-    {
-        ApplyOutboundBindInterface();
-        ApplyOutboundSendThrough();
-
-        var coreConfigContent = ApplyCustomOutboundReplace();
-
-        return ApplyFullConfigTemplate(coreConfigContent);
-    }
-
     /// <summary>
-    ///     PattN: registers the ECH outbound of the profile being built and returns the tag that its
+    ///     v2block: registers the ECH outbound of the profile being built and returns the tag that its
     ///     echSockopt points at. Profiles with the same ECH outbound share it. A different ECH outbound
     ///     under a tag that an earlier one has gets a numbered tag of its own ("ech-2"): the tag only
     ///     links a proxy outbound to its ECH outbound, and a group or a speed test puts unrelated
@@ -37,7 +27,7 @@ public partial class CoreConfigV2rayService
     }
 
     /// <summary>
-    ///     PattN: appends the ECH outbounds of the profiles after every other outbound, exactly as the
+    ///     v2block: appends the ECH outbounds of the profiles after every other outbound, exactly as the
     ///     user wrote them rather than through the typed model, which would drop fields it does not know.
     ///     A tag the user wrote that another outbound of the config already has fails the config instead
     ///     of sending the ECH config query through that outbound. A numbered tag ("ech-2") that one has
@@ -96,7 +86,7 @@ public partial class CoreConfigV2rayService
         {
             var echOutbound = item.Outbound.DeepClone().AsObject();
             echOutbound["tag"] = item.Tag;
-            // PattN: the ECH queries of the Xray of an Aether scan, key run or latency test leave by the uplink under a TUN (D2)
+            // v2block: the ECH queries of the Xray of an Aether scan, key run or latency test leave by the uplink under a TUN (D2)
             BindEchOutboundToUplink(echOutbound);
             outboundsNode.Add((JsonNode)echOutbound);
         }
@@ -105,7 +95,7 @@ public partial class CoreConfigV2rayService
     }
 
     /// <summary>
-    ///     PattN: points the echSockopt of the generated outbounds that use a renumbered ECH tag at its
+    ///     v2block: points the echSockopt of the generated outbounds that use a renumbered ECH tag at its
     ///     new number. Other outbounds keep theirs: the old number is the tag of one of them.
     /// </summary>
     private void RelinkEchSockopts(JsonArray outboundsNode, Dictionary<string, string> renumbered)
@@ -125,15 +115,9 @@ public partial class CoreConfigV2rayService
         }
     }
 
-    private string ApplyCustomOutboundReplace()
+    private JsonObject ApplyCustomOutboundReplace(JsonObject coreConfigObject)
     {
-        var coreConfigContent = JsonUtils.Serialize(_coreConfig);
-        if (context.CustomOutboundMap.Count == 0)
-        {
-            return coreConfigContent;
-        }
-        var coreConfigNode = JsonNode.Parse(coreConfigContent) as JsonObject;
-        var coreConfigOutboundsNode = coreConfigNode?["outbounds"] as JsonArray ?? [];
+        var coreConfigOutboundsNode = coreConfigObject["outbounds"] as JsonArray ?? [];
 
         foreach (var outbound in _coreConfig.outbounds ?? [])
         {
@@ -190,7 +174,7 @@ public partial class CoreConfigV2rayService
             {
                 customOutboundObj["targetStrategy"] = outboundTargetStrategy;
             }
-            // PattN: the exit-node passes every name the Aether core sends on as it is, whatever its file or its stand-in
+            // v2block: the exit-node passes every name the Aether core sends on as it is, whatever its file or its stand-in
             // sets (V2rayAetherService.cs)
             if (outboundTag == Global.AetherExitNodeTag)
             {
@@ -207,7 +191,7 @@ public partial class CoreConfigV2rayService
                     downloadSettings["sockopt"]["dialerProxy"] = outboundDetour;
                 }
             }
-            // PattN: the uplink binds the outbound by what its own JSON says, not by its stand-in, and never over an
+            // v2block: the uplink binds the outbound by what its own JSON says, not by its stand-in, and never over an
             // interface it names; and its ECH config query too (D2-1, D2-2). Each outbound of a chain is bound as one alone:
             // a hop that dials through another is left as it is.
             if (UplinkBinding is { } uplink)
@@ -261,31 +245,30 @@ public partial class CoreConfigV2rayService
             }
         }
 
-        return JsonUtils.Serialize(coreConfigNode);
+        return coreConfigObject;
     }
 
-    private string ApplyFullConfigTemplate(string coreConfigContent)
+    private JsonObject ApplyFullConfigTemplate(JsonObject coreConfigObject)
     {
         var fullConfigTemplate = context.FullConfigTemplate;
         if (fullConfigTemplate is not { Enabled: true })
         {
-            return coreConfigContent;
+            return coreConfigObject;
         }
 
         var fullConfigTemplateItem = context.IsTunEnabled ? fullConfigTemplate.TunConfig : fullConfigTemplate.Config;
         if (fullConfigTemplateItem.IsNullOrEmpty())
         {
-            return coreConfigContent;
+            return coreConfigObject;
         }
 
-        var fullConfigTemplateNode = JsonNode.Parse(fullConfigTemplateItem);
-        if (fullConfigTemplateNode == null)
+        if (JsonNode.Parse(fullConfigTemplateItem) is not JsonObject fullConfigTemplateObject)
         {
-            return coreConfigContent;
+            return coreConfigObject;
         }
-        // PattN: the template's inbounds and routing take the place of the generated ones, so the Aether core's inbound
+        // v2block: the template's inbounds and routing take the place of the generated ones, so the Aether core's inbound
         // and its rule go into them (V2rayAetherService.cs)
-        ApplyAetherToTemplate(fullConfigTemplateNode);
+        ApplyAetherToTemplate(fullConfigTemplateObject);
 
         // Handle balancer and rules modifications (for multiple load scenarios)
         if (_coreConfig.routing?.balancers?.Count > 0)
@@ -296,7 +279,7 @@ public partial class CoreConfigV2rayService
             // Modify existing rules in custom config
             if (balancer != null)
             {
-                var rulesNode = fullConfigTemplateNode["routing"]?["rules"];
+                var rulesNode = fullConfigTemplateObject["routing"]?["rules"];
                 if (rulesNode != null)
                 {
                     foreach (var rule in rulesNode.AsArray())
@@ -311,10 +294,10 @@ public partial class CoreConfigV2rayService
             }
 
             // Ensure routing node exists
-            fullConfigTemplateNode["routing"] ??= new JsonObject();
+            fullConfigTemplateObject["routing"] ??= new JsonObject();
 
             // Handle balancers - append instead of override
-            if (fullConfigTemplateNode["routing"]["balancers"] is JsonArray customBalancersNode)
+            if (fullConfigTemplateObject["routing"]["balancers"] is JsonArray customBalancersNode)
             {
                 if (JsonNode.Parse(JsonUtils.Serialize(_coreConfig.routing.balancers)) is JsonArray newBalancers)
                 {
@@ -326,61 +309,60 @@ public partial class CoreConfigV2rayService
             }
             else
             {
-                fullConfigTemplateNode["routing"]["balancers"] = JsonNode.Parse(JsonUtils.Serialize(_coreConfig.routing.balancers));
+                fullConfigTemplateObject["routing"]["balancers"] = JsonNode.Parse(JsonUtils.Serialize(_coreConfig.routing.balancers));
             }
         }
 
         if (_coreConfig.observatory != null)
         {
-            if (fullConfigTemplateNode["observatory"] == null)
+            if (fullConfigTemplateObject["observatory"] == null)
             {
-                fullConfigTemplateNode["observatory"] = JsonNode.Parse(JsonUtils.Serialize(_coreConfig.observatory));
+                fullConfigTemplateObject["observatory"] = JsonNode.Parse(JsonUtils.Serialize(_coreConfig.observatory));
             }
             else
             {
                 var subjectSelector = _coreConfig.observatory.subjectSelector;
-                subjectSelector?.AddRange(fullConfigTemplateNode["observatory"]?["subjectSelector"]?.AsArray()?.Select(x => x?.GetValue<string>()) ?? []);
-                fullConfigTemplateNode["observatory"]?["subjectSelector"] = JsonNode.Parse(JsonUtils.Serialize(subjectSelector?.Distinct().ToList()));
+                subjectSelector?.AddRange(fullConfigTemplateObject["observatory"]?["subjectSelector"]?.AsArray()?.Select(x => x?.GetValue<string>()) ?? []);
+                fullConfigTemplateObject["observatory"]?["subjectSelector"] = JsonNode.Parse(JsonUtils.Serialize(subjectSelector?.Distinct().ToList()));
             }
         }
 
         if (_coreConfig.burstObservatory != null)
         {
-            if (fullConfigTemplateNode["burstObservatory"] == null)
+            if (fullConfigTemplateObject["burstObservatory"] == null)
             {
-                fullConfigTemplateNode["burstObservatory"] = JsonNode.Parse(JsonUtils.Serialize(_coreConfig.burstObservatory));
+                fullConfigTemplateObject["burstObservatory"] = JsonNode.Parse(JsonUtils.Serialize(_coreConfig.burstObservatory));
             }
             else
             {
                 var subjectSelector = _coreConfig.burstObservatory.subjectSelector;
-                subjectSelector?.AddRange(fullConfigTemplateNode["burstObservatory"]?["subjectSelector"]?.AsArray()?.Select(x => x?.GetValue<string>()) ?? []);
-                fullConfigTemplateNode["burstObservatory"]?["subjectSelector"] = JsonNode.Parse(JsonUtils.Serialize(subjectSelector?.Distinct().ToList()));
+                subjectSelector?.AddRange(fullConfigTemplateObject["burstObservatory"]?["subjectSelector"]?.AsArray()?.Select(x => x?.GetValue<string>()) ?? []);
+                fullConfigTemplateObject["burstObservatory"]?["subjectSelector"] = JsonNode.Parse(JsonUtils.Serialize(subjectSelector?.Distinct().ToList()));
             }
         }
 
         // Keep the generated policy (levels etc.) unless the template defines its own
-        if (_coreConfig.policy != null && fullConfigTemplateNode["policy"] == null)
+        if (_coreConfig.policy != null && fullConfigTemplateObject["policy"] == null)
         {
-            fullConfigTemplateNode["policy"] = JsonNode.Parse(JsonUtils.Serialize(_coreConfig.policy));
+            fullConfigTemplateObject["policy"] = JsonNode.Parse(JsonUtils.Serialize(_coreConfig.policy));
         }
 
         var customOutboundsNode = new JsonArray();
-        // PattN: the outbounds to the Aether core, which it reaches on the loopback address
+        // v2block: the outbounds to the Aether core, which it reaches on the loopback address
         var aetherOutboundTags = AetherOutboundTags();
 
-        var coreConfigNode = JsonNode.Parse(coreConfigContent);
-        var coreConfigOutboundsNode = coreConfigNode?["outbounds"] as JsonArray ?? [];
+        var coreConfigOutboundsNode = coreConfigObject["outbounds"] as JsonArray ?? [];
         foreach (var outbound in coreConfigOutboundsNode)
         {
             if (outbound?["protocol"]?.ToString()?.ToLower() is "blackhole" or "dns" or "freedom")
             {
                 if (fullConfigTemplate.AddProxyOnly == true
-                    // PattN: the exit-node the Aether core dials out by stays, a freedom one too
+                    // v2block: the exit-node the Aether core dials out by stays, a freedom one too
                     && outbound?["tag"]?.ToString() != Global.AetherExitNodeTag)
                 {
                     continue;
                 }
-                // PattN: a freedom exit-node carries the Aether core's own connection to its server, which goes through
+                // v2block: a freedom exit-node carries the Aether core's own connection to its server, which goes through
                 // the detour as every proxy's does
                 if (outbound?["tag"]?.ToString() == Global.AetherExitNodeTag && !fullConfigTemplate.ProxyDetour.IsNullOrEmpty()
                     && (outbound["streamSettings"]?["sockopt"]?["dialerProxy"]?.ToString().IsNullOrEmpty() ?? true))
@@ -392,7 +374,7 @@ public partial class CoreConfigV2rayService
             }
             else if (!fullConfigTemplate.ProxyDetour.IsNullOrEmpty()
                 && (outbound["streamSettings"]?["sockopt"]?["dialerProxy"].ToString().IsNullOrEmpty() ?? true)
-                // PattN: an Aether outbound dials its core on the loopback address, never through the detour
+                // v2block: an Aether outbound dials its core on the loopback address, never through the detour
                 && !aetherOutboundTags.Contains(outbound["tag"]?.ToString() ?? string.Empty))
             {
                 var outboundAddress = outbound["settings"]?["servers"]?.AsArray()?.FirstOrDefault()?["address"]?.ToString()
@@ -414,7 +396,7 @@ public partial class CoreConfigV2rayService
             customOutboundsNode.Add(JsonUtils.DeepCopy(outbound));
         }
 
-        if (fullConfigTemplateNode["outbounds"] is JsonArray templateOutbounds)
+        if (fullConfigTemplateObject["outbounds"] is JsonArray templateOutbounds)
         {
             foreach (var outbound in templateOutbounds)
             {
@@ -422,16 +404,16 @@ public partial class CoreConfigV2rayService
             }
         }
 
-        fullConfigTemplateNode["outbounds"] = customOutboundsNode;
+        fullConfigTemplateObject["outbounds"] = customOutboundsNode;
 
-        // PattN: the command line of the Aether core first, as without a template
-        return JsonUtils.Serialize(WithAetherCommandFirst(fullConfigTemplateNode));
+        // v2block: the command line of the Aether core first, as without a template
+        return WithAetherCommandFirst(fullConfigTemplateObject);
     }
 
     private void ApplyOutboundBindInterface()
     {
         var bindInterface = NetworkUtils.GetRealBindInterfaceName(_config.CoreBasicItem.BindInterface);
-        // PattN: with none set, the Xray of an Aether scan, key run or latency test binds to the uplink under a TUN (D2)
+        // v2block: with none set, the Xray of an Aether scan, key run or latency test binds to the uplink under a TUN (D2)
         if (bindInterface.IsNullOrEmpty())
         {
             bindInterface = context.Aether.Uplink;
@@ -440,7 +422,7 @@ public partial class CoreConfigV2rayService
         {
             return;
         }
-        // PattN: what the uplink binds besides: the names its outbounds dial, and their ECH config queries (D2-1, D2-3)
+        // v2block: what the uplink binds besides: the names its outbounds dial, and their ECH config queries (D2-1, D2-3)
         var uplink = UplinkBinding;
         foreach (var outbound in _coreConfig.outbounds ?? [])
         {
@@ -448,7 +430,7 @@ public partial class CoreConfigV2rayService
             {
                 continue;
             }
-            // PattN: no interface but the loopback one reaches a WireGuard peer there (D2-2)
+            // v2block: no interface but the loopback one reaches a WireGuard peer there (D2-2)
             if (uplink != null && PeerReachesLoopback(outbound))
             {
                 continue;
@@ -456,7 +438,7 @@ public partial class CoreConfigV2rayService
             outbound.streamSettings ??= new();
             outbound.streamSettings.sockopt ??= new();
             outbound.streamSettings.sockopt.Interface = bindInterface;
-            // PattN: a custom outbound's own JSON decides (ApplyCustomOutboundReplace)
+            // v2block: a custom outbound's own JSON decides (ApplyCustomOutboundReplace)
             if (uplink != null && !context.CustomOutboundMap.ContainsKey(outbound))
             {
                 LookUpServerByUplink(outbound);
@@ -475,14 +457,14 @@ public partial class CoreConfigV2rayService
             var sockopt = downloadSettings["sockopt"] as JsonObject ?? new JsonObject();
             sockopt["interface"] = bindInterface;
             downloadSettings["sockopt"] = sockopt;
-            // PattN: (D2-3)
+            // v2block: (D2-3)
             if (uplink != null)
             {
                 BindDownloadToUplink(downloadSettings, Utils.IsDomain(outbound.settings?.address?.ToString()));
             }
             outbound.streamSettings.xhttpSettings.extra = xhttpExtraObject;
         }
-        // PattN: (D2-1)
+        // v2block: (D2-1)
         BindEchQueriesToUplink();
     }
 
@@ -503,7 +485,7 @@ public partial class CoreConfigV2rayService
     private static bool ShouldBindNet(Outbounds4Ray outbound)
     {
         if (outbound.protocol is "freedom" or "blackhole" or "dns" or "loopback"
-            // PattN: a freedom exit-node carries the Aether core's own connection to its server, as a proxy's outbound does
+            // v2block: a freedom exit-node carries the Aether core's own connection to its server, as a proxy's outbound does
             && outbound.tag != Global.AetherExitNodeTag)
         {
             return false;

@@ -44,9 +44,9 @@ public partial class CoreConfigV2rayService(CoreConfigContext context)
                 return ret;
             }
 
-            // PattN: the ECH outbounds of this config are collected while its outbounds are built
+            // v2block: the ECH outbounds of this config are collected while its outbounds are built
             context.EchOutbounds.Clear();
-            // PattN: and so are its Aether outbounds
+            // v2block: and so are its Aether outbounds
             context.Aether.Reset();
             GenLog();
 
@@ -60,7 +60,7 @@ public partial class CoreConfigV2rayService(CoreConfigContext context)
 
             if (context.IsTunEnabled)
             {
-                // PattN: with the TUN inbound, freedom must resolve domain targets via the built-in
+                // v2block: with the TUN inbound, freedom must resolve domain targets via the built-in
                 // DNS instead of the OS resolver, whose queries would detour back through the tun
                 var directOutbound = _coreConfig.outbounds.FirstOrDefault(t => t is { protocol: "freedom", tag: Global.DirectTag });
                 if (directOutbound != null)
@@ -71,7 +71,7 @@ public partial class CoreConfigV2rayService(CoreConfigContext context)
                 }
             }
 
-            // PattN: what the Aether core sends out leaves through Xray; after GenDns, whose proxy strategies the
+            // v2block: what the Aether core sends out leaves through Xray; after GenDns, whose proxy strategies the
             // exit-node must not get
             var aetherError = GenAether(AetherPorts.SecondarySocksPortOf(AetherListenPort), forTest: false);
             if (aetherError != null)
@@ -99,14 +99,14 @@ public partial class CoreConfigV2rayService(CoreConfigContext context)
             }
 
             var coreConfigContent = ApplyFinalConfigModifiers();
-            // PattN: the ECH outbounds go after every other outbound
+            // v2block: the ECH outbounds go after every other outbound
             var echOutboundError = AppendEchOutbounds(ref coreConfigContent);
             if (echOutboundError != null)
             {
                 ret.Msg = echOutboundError;
                 return ret;
             }
-            // PattN: an inbound on a port of the Aether core, a full configuration template's among them
+            // v2block: an inbound on a port of the Aether core, a full configuration template's among them
             var aetherConfigError = CheckAetherConfig(coreConfigContent);
             if (aetherConfigError != null)
             {
@@ -151,9 +151,9 @@ public partial class CoreConfigV2rayService(CoreConfigContext context)
 
             var (lstIpEndPoints, lstTcpConns) = Utils.GetActiveNetworkInfo();
 
-            // PattN: the ECH outbounds of this config are collected while its outbounds are built
+            // v2block: the ECH outbounds of this config are collected while its outbounds are built
             context.EchOutbounds.Clear();
-            // PattN: and so are its Aether outbounds
+            // v2block: and so are its Aether outbounds
             context.Aether.Reset();
             GenLog();
             _coreConfig.inbounds.Clear();
@@ -168,7 +168,7 @@ public partial class CoreConfigV2rayService(CoreConfigContext context)
                 {
                     continue;
                 }
-                // PattN: an Aether profile needs a core of its own on the Aether listen port, so its test runs alone
+                // v2block: an Aether profile needs a core of its own on the Aether listen port, so its test runs alone
                 if (it.ConfigType == EConfigType.Aether)
                 {
                     continue;
@@ -177,6 +177,12 @@ public partial class CoreConfigV2rayService(CoreConfigContext context)
                 {
                     continue;
                 }
+                // v2block: patterniha/Xray-core allows plain VLESS and Trojan to a public address, which upstream
+                // refuses, so such profiles are tested too
+                // if (InsecureNodeChecker.IsInsecure(it.Profile, context.RunCoreType))
+                // {
+                //     continue;
+                // }
                 var actIndexId = context.ServerTestItemMap.GetValueOrDefault(it.IndexId, it.IndexId);
                 var item = context.AllProxiesMap.GetValueOrDefault(actIndexId);
                 if (item is null || item.ConfigType is EConfigType.Custom || !item.IsValid())
@@ -196,7 +202,7 @@ public partial class CoreConfigV2rayService(CoreConfigContext context)
                     {
                         continue;
                     }
-                    // PattN: never a port the Aether core may take: the session's or a latency test's core may need it
+                    // v2block: never a port the Aether core may take: the session's or a latency test's core may need it
                     if (AetherPorts.IsReserved(k, AetherListenPort))
                     {
                         continue;
@@ -235,7 +241,7 @@ public partial class CoreConfigV2rayService(CoreConfigContext context)
                 //outbound
                 var service = new CoreConfigV2rayService(context with { Node = item });
                 var proxyOutbounds = service.BuildAllProxyOutbounds(tag);
-                // PattN: a group or a chain that dials an Aether core is tested on its own, with its core (design
+                // v2block: a group or a chain that dials an Aether core is tested on its own, with its core (design
                 // 2.12.1); one left in the batch is not tested rather than dial a core that is not there
                 if (proxyOutbounds.Any(context.Aether.IsAetherOutbound))
                 {
@@ -257,7 +263,6 @@ public partial class CoreConfigV2rayService(CoreConfigContext context)
                 {
                     inboundTag = [inbound.tag],
                     outboundTag = tag,
-                    type = "field"
                 };
                 if (isBalancer)
                 {
@@ -266,7 +271,7 @@ public partial class CoreConfigV2rayService(CoreConfigContext context)
                 }
                 _coreConfig.routing.rules.Add(rule);
             }
-            // PattN: a test has no DNS, so the Aether outbounds pass every name on
+            // v2block: a test has no DNS, so the Aether outbounds pass every name on
             TrimAetherOutboundsForTest();
 
             if (_config.CoreBasicItem.EnableFragment)
@@ -279,8 +284,10 @@ public partial class CoreConfigV2rayService(CoreConfigContext context)
             }
             ApplyOutboundBindInterface();
             ApplyOutboundSendThrough();
-            var coreConfigContent = ApplyCustomOutboundReplace();
-            // PattN: the ECH outbounds go after every other outbound
+            var coreConfigObject = ApplyCompatPatch();
+            // v2block: as text, which the parts below work on
+            var coreConfigContent = JsonUtils.Serialize(ApplyCustomOutboundReplace(coreConfigObject));
+            // v2block: the ECH outbounds go after every other outbound
             var echOutboundError = AppendEchOutbounds(ref coreConfigContent);
             if (echOutboundError != null)
             {
@@ -333,9 +340,9 @@ public partial class CoreConfigV2rayService(CoreConfigContext context)
                 return ret;
             }
 
-            // PattN: the ECH outbounds of this config are collected while its outbounds are built
+            // v2block: the ECH outbounds of this config are collected while its outbounds are built
             context.EchOutbounds.Clear();
-            // PattN: and so are its Aether outbounds
+            // v2block: and so are its Aether outbounds
             context.Aether.Reset();
             GenLog();
             GenOutbounds();
@@ -358,7 +365,7 @@ public partial class CoreConfigV2rayService(CoreConfigContext context)
 
             _coreConfig.routing.rules.Add(BuildFinalRule(false));
 
-            // PattN: a test has no DNS (one bound to the uplink has its own, D2-3), so the Aether outbounds pass every
+            // v2block: a test has no DNS (one bound to the uplink has its own, D2-3), so the Aether outbounds pass every
             // name on. A test whose own core the tester starts (it picks the secondary port) routes that core through
             // this Xray, after the inbounds and rules of the session were cleared; one that measures through the live
             // session's core leaves its routing to the session's Xray, and is refused for what one core cannot serve all
@@ -381,20 +388,22 @@ public partial class CoreConfigV2rayService(CoreConfigContext context)
             {
                 ApplyFinalFragment();
             }
-            // PattN: the Xray of an Aether latency test bound to the uplink under a TUN looks names up by its own DNS (D2-3)
+            // v2block: the Xray of an Aether latency test bound to the uplink under a TUN looks names up by its own DNS (D2-3)
             LookUpNamesByUplink();
             ApplyOutboundBindInterface();
             ApplyOutboundSendThrough();
 
-            var coreConfigContent = ApplyCustomOutboundReplace();
-            // PattN: the ECH outbounds go after every other outbound
+            var coreConfigObject = ApplyCompatPatch();
+            // v2block: as text, which the parts below work on
+            var coreConfigContent = JsonUtils.Serialize(ApplyCustomOutboundReplace(coreConfigObject));
+            // v2block: the ECH outbounds go after every other outbound
             var echOutboundError = AppendEchOutbounds(ref coreConfigContent);
             if (echOutboundError != null)
             {
                 ret.Msg = echOutboundError;
                 return ret;
             }
-            // PattN: the test inbound on a port of the Aether core
+            // v2block: the test inbound on a port of the Aether core
             var aetherPortError = CheckAetherConfig(coreConfigContent);
             if (aetherPortError != null)
             {
@@ -416,4 +425,19 @@ public partial class CoreConfigV2rayService(CoreConfigContext context)
     }
 
     #endregion public gen function
+
+    private string ApplyFinalConfigModifiers()
+    {
+        ApplyOutboundBindInterface();
+        ApplyOutboundSendThrough();
+
+        var coreConfigObject = ApplyCompatPatch();
+
+        coreConfigObject = ApplyCustomOutboundReplace(coreConfigObject);
+
+        coreConfigObject = ApplyFullConfigTemplate(coreConfigObject);
+
+        return JsonUtils.Serialize(coreConfigObject);
+    }
+
 }

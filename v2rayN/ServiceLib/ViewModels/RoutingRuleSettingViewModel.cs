@@ -246,8 +246,8 @@ public partial class RoutingRuleSettingViewModel : MyReactiveObject, ICloseable
             return;
         }
         NormalizeRules();
-        // PattN: a final outbound that names a profile has to find that one profile, as a rule's target in the rule editor
-        // (N2, PattNG RoutingEditViewModel); one the save keeps as it is stored is left alone, as the rules are: the start
+        // v2block: a final outbound that names a profile has to find that one profile, as a rule's target in the rule editor
+        // (N2, v2block RoutingEditViewModel); one the save keeps as it is stored is left alone, as the rules are: the start
         // refuses it if its name no longer finds one profile
         if ((FinalOutboundTag.NullIfEmpty() ?? Global.ProxyTag) != RoutingRuleUtils.GetFinalOutboundTag(SelectedRouting)
             && await CoreConfigContextBuilder.FinalTargetProblemAsync(FinalOutboundTag) is { } finalProblem)
