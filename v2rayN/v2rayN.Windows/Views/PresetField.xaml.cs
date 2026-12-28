@@ -5,7 +5,7 @@ using System.Windows.Controls.Primitives;
 namespace v2rayN.Views;
 
 /// <summary>
-/// PattN: the preset field of design 3.3 (PattNG PresetField), for a <see cref="PresetFieldViewModel" />: the text, an
+/// v2block: the preset field of design 3.3 (v2block PresetField), for a <see cref="PresetFieldViewModel" />: the text, an
 /// arrow whose menu lists "default", a separator and the presets by name, and under the text the name of the preset it
 /// holds. Only the arrow opens the menu; a pick that would replace a value of the user's own asks first. Set
 /// <see cref="IsMultiline" /> for JSON such as a finalMask, and <see cref="ShowsText" /> false where the window edits the
@@ -15,6 +15,7 @@ public partial class PresetField
 {
     private bool _isMultiline;
     private bool _showsText = true;
+    private bool _fillsWidth;
 
     public PresetField()
     {
@@ -71,8 +72,8 @@ public partial class PresetField
 
     /// <summary>
     /// Whether the field shows its own text box, as it does unless told otherwise. Without it, where the window edits the
-    /// text in a box of its own (AddServerWindow's finalMask, in a popup), the arrow stands alone and the name of the
-    /// preset the text holds sits beside it, so both are in sight while the popup is closed.
+    /// text in a box of its own (AddServerWindow's finalMask, in an expander), the arrow stands alone and the name of the
+    /// preset the text holds sits beside it, so both are in sight while the expander is closed.
     /// </summary>
     public bool ShowsText
     {
@@ -85,6 +86,21 @@ public partial class PresetField
             Grid.SetColumn(txtHeld, value ? 0 : 2);
             Grid.SetColumnSpan(txtHeld, value ? 3 : 1);
             txtHeld.VerticalAlignment = value ? VerticalAlignment.Top : VerticalAlignment.Center;
+        }
+    }
+
+    /// <summary>
+    /// Whether the text takes the width its place gives it, as the other fields of AddServerWindow do, where a field of
+    /// 400 px would have its arrow cut off in a narrow window; unless told otherwise, it is 400 px wide.
+    /// </summary>
+    public bool FillsWidth
+    {
+        get => _fillsWidth;
+        set
+        {
+            _fillsWidth = value;
+            colText.Width = value ? new GridLength(1, GridUnitType.Star) : GridLength.Auto;
+            txtValue.Width = value ? double.NaN : 400;
         }
     }
 

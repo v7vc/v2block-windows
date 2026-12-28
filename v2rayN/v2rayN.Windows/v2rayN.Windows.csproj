@@ -2,7 +2,7 @@
 
 	<PropertyGroup>
 		<OutputType>WinExe</OutputType>
-		<AssemblyName>v2block</AssemblyName>
+		<AssemblyName>v2rayN</AssemblyName>
 		<TargetFramework>net10.0-windows10.0.19041.0</TargetFramework>
 		<GenerateSatelliteAssembliesForCore>true</GenerateSatelliteAssembliesForCore>
 		<UseWPF>true</UseWPF>
@@ -12,6 +12,7 @@
 		<SupportedOSPlatformVersion>7.0</SupportedOSPlatformVersion>
 		<AllowUnsafeBlocks>true</AllowUnsafeBlocks>
 		<CETCompat>false</CETCompat>
+		<AssemblyName>v2block</AssemblyName>
 		<AssemblyTitle>v2block</AssemblyTitle>
 		<Product>v2block</Product>
 	</PropertyGroup>

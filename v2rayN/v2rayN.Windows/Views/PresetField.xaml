@@ -10,11 +10,11 @@
     d:DesignWidth="460"
     x:TypeArguments="vms:PresetFieldViewModel"
     mc:Ignorable="d">
-    <!--  PattN: a text field with an arrow that lists ready-made values, and the name of the one it holds under it (design 3.3);  -->
+    <!--  v2block: a text field with an arrow that lists ready-made values, and the name of the one it holds under it (design 3.3);  -->
     <!--  without its text (ShowsText), the name sits beside the arrow  -->
     <Grid>
         <Grid.ColumnDefinitions>
-            <ColumnDefinition Width="Auto" />
+            <ColumnDefinition x:Name="colText" Width="Auto" />
             <ColumnDefinition Width="Auto" />
             <ColumnDefinition Width="Auto" />
         </Grid.ColumnDefinitions>

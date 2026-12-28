@@ -10,7 +10,7 @@ public partial class SubEditWindow
 
         cmbConvertTarget.ItemsSource = Global.SubConvertTargets;
         cmbPreResolve.ItemsSource = Global.DomainDNS4PreResolveAddress;
-        // PattN: not the Aether core, which takes no configuration file
+        // v2block: not the Aether core, which takes no configuration file
         cmbCustomCoreType.ItemsSource = Utils.GetEnumNames<ECoreType>().Where(t => t != nameof(ECoreType.v2rayN) && t != nameof(ECoreType.aether)).ToList().AppendEmpty();
         cmbSubItemType.ItemsSource = Enum.GetValues<ESubItemType>();
 
