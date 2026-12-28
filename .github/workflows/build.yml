@@ -1,4 +1,4 @@
-name: Build v2block (Windows)
+name: Build v2block (Windows & Linux)
 
 on:
   workflow_dispatch:
@@ -7,76 +7,100 @@ on:
 
 jobs:
   build:
-    runs-on: windows-latest
+    name: build ${{ matrix.name }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { name: windows-64,    rid: win-x64,     os: windows-latest, project: ./v2rayN.Windows/v2rayN.Windows.csproj }
+          - { name: windows-86,    rid: win-x86,     os: windows-latest, project: ./v2rayN.Windows/v2rayN.Windows.csproj }
+          - { name: windows-arm64, rid: win-arm64,   os: windows-latest, project: ./v2rayN.Windows/v2rayN.Windows.csproj }
+          - { name: linux-64,      rid: linux-x64,   os: ubuntu-24.04,   project: ./v2rayN.Desktop/v2rayN.Desktop.csproj }
+          - { name: linux-arm64,   rid: linux-arm64, os: ubuntu-24.04,  project: ./v2rayN.Desktop/v2rayN.Desktop.csproj }
+    runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@v4
-
       - uses: actions/setup-dotnet@v4
         with:
           dotnet-version: 10.0.x
-
-      - name: Pin .NET SDK to 10
+      - name: Stage desktop icons (from the Windows resources in this repo)
         shell: bash
-        run: echo '{"sdk":{"version":"10.0.100","rollForward":"latestFeature"}}' > global.json
-
-      - name: Publish v2block
+        run: cp v2rayN/v2rayN.Windows/Resources/NotifyIcon*.ico v2rayN/v2rayN.Windows/Resources/v2rayN.ico v2rayN/v2rayN.Desktop/Assets/
+      - name: Publish AmazTool and v2block
         shell: bash
         working-directory: ./v2rayN
         run: |
-          dotnet publish ./AmazTool/AmazTool.csproj -c Release -r win-x64 \
+          dotnet publish ./AmazTool/AmazTool.csproj -c Release -r ${{ matrix.rid }} \
             -p:SelfContained=true -p:PublishTrimmed=true -p:EnableWindowsTargeting=true -o ../out
-          dotnet publish ./v2rayN.Windows/v2rayN.Windows.csproj -c Release -r win-x64 \
+          dotnet publish ${{ matrix.project }} -c Release -r ${{ matrix.rid }} \
             -p:SelfContained=true -p:EnableWindowsTargeting=true -o ../out
           find ../out -type f \( -name '*.pdb' -o -name '*.debug' \) -delete
-
       - uses: actions/upload-artifact@v4
         with:
-          name: build-x64
+          name: app-${{ matrix.name }}
           path: out
           if-no-files-found: error
 
   package:
+    name: package ${{ matrix.name }}
     needs: build
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { name: windows-64,    corebin: v2rayN-windows-64,    xray: Xray-windows-64.zip }
+          - { name: windows-86,    corebin: '',                    xray: Xray-windows-32.zip }
+          - { name: windows-arm64, corebin: v2rayN-windows-arm64, xray: Xray-windows-arm64-v8a.zip }
+          - { name: linux-64,      corebin: v2rayN-linux-64,      xray: Xray-linux-64.zip }
+          - { name: linux-arm64,   corebin: v2rayN-linux-arm64,   xray: Xray-linux-arm64-v8a.zip }
     runs-on: ubuntu-latest
     env:
-      PKG: v2block-windows-64
+      PKG: v2block-${{ matrix.name }}
     steps:
       - uses: actions/checkout@v4
-
       - uses: actions/download-artifact@v4
         with:
-          name: build-x64
+          name: app-${{ matrix.name }}
           path: ${{ env.PKG }}
-
       - name: Add base cores (v2rayN-core-bin)
+        if: matrix.corebin != ''
         run: |
-          wget -nv -O core-bin.zip "https://github.com/2dust/v2rayN-core-bin/raw/refs/heads/master/v2rayN-windows-64.zip"
+          wget -nv -O core-bin.zip "https://github.com/2dust/v2rayN-core-bin/raw/refs/heads/master/${{ matrix.corebin }}.zip"
           7z x -y core-bin.zip > /dev/null
-          cp -an v2rayN-windows-64/. "$PKG"/
-
-      - name: Add patterniha Xray-core
+          cp -an ${{ matrix.corebin }}/. "$PKG"/
+      - name: Add Xray core
         run: |
-          wget -nv -O xray-core.zip "https://github.com/patterniha/Xray-core/releases/latest/download/Xray-windows-64.zip"
+          wget -nv -O xray-core.zip "https://github.com/patterniha/Xray-core/releases/latest/download/${{ matrix.xray }}"
           7z x -y -oxray-core xray-core.zip > /dev/null
           mkdir -p "$PKG/bin/xray"
           cp -f xray-core/xray* "$PKG/bin/xray/"
-
+          chmod +x "$PKG/bin/xray/xray" 2>/dev/null || true
+      - name: Add sing-box core (Windows x86 only; other targets get it from core-bin)
+        if: matrix.name == 'windows-86'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          ver=$(curl -fsSL -H "Authorization: Bearer $GH_TOKEN" https://api.github.com/repos/SagerNet/sing-box/releases/latest | python3 -c "import sys,json;print(json.load(sys.stdin)['tag_name'].lstrip('v'))")
+          wget -nv -O sing-box.zip "https://github.com/SagerNet/sing-box/releases/download/v$ver/sing-box-$ver-windows-386.zip"
+          7z x -y -osing-box sing-box.zip > /dev/null
+          mkdir -p "$PKG/bin/sing_box"
+          find sing-box -name 'sing-box.exe' -exec cp -f {} "$PKG/bin/sing_box/" \;
+          find sing-box -name 'libcronet*.dll' -exec cp -f {} "$PKG/bin/sing_box/libcronet.dll" \; || true
       - name: Add Aether core and Psiphon server list
-        run: bash scripts/package-aether.sh windows-64 "$PKG/bin"
-
+        run: bash scripts/package-aether.sh "${{ matrix.name }}" "$PKG/bin"
       - name: Add Iran geo files and rule-sets
         run: |
+          mkdir -p "$PKG/bin/srss"
           wget -nv -O "$PKG/bin/geosite.dat" "https://github.com/FDeghy/Iran-v2ray-rules/releases/latest/download/geosite.dat"
           wget -nv -O "$PKG/bin/geoip.dat" "https://github.com/FDeghy/Iran-v2ray-rules/releases/latest/download/geoip.dat"
-          mkdir -p "$PKG/bin/srss"
           wget -nv -O "$PKG/bin/srss/geosite-category-ir.srs" "https://raw.githubusercontent.com/chocolate4u/Iran-sing-box-rules/rule-set/geosite-category-ir.srs"
           wget -nv -O "$PKG/bin/srss/geoip-ir.srs" "https://raw.githubusercontent.com/chocolate4u/Iran-sing-box-rules/rule-set/geoip-ir.srs"
-
-      - name: Check
-        run: ls "$PKG" "$PKG/bin"
-
+      - name: Zip
+        run: |
+          ls "$PKG" "$PKG/bin"
+          7z a -tZip "$PKG.zip" "$PKG" -mx1 > /dev/null
       - uses: actions/upload-artifact@v4
         with:
-          name: v2block-windows-x64
-          path: ${{ env.PKG }}
+          name: v2block-${{ matrix.name }}
+          path: ${{ env.PKG }}.zip
           if-no-files-found: error
