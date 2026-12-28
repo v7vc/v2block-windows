@@ -30,6 +30,7 @@ public partial class MainWindow
         menuCheckUpdate.Click += MenuCheckUpdate_Click;
         btnNewUpdate.Click += MenuCheckUpdate_Click;
         menuBackupAndRestore.Click += MenuBackupAndRestore_Click;
+        menuSubscriptionWorkflow.Click += MenuSubscriptionWorkflow_Click;
 
         pbTheme.Content ??= new ThemeSettingView();
 
@@ -48,9 +49,9 @@ public partial class MainWindow
             this.BindCommand(ViewModel, vm => vm.AddAnytlsServerCmd, v => v.menuAddAnytlsServer).DisposeWith(disposables);
             this.BindCommand(ViewModel, vm => vm.AddNaiveServerCmd, v => v.menuAddNaiveServer).DisposeWith(disposables);
             this.BindCommand(ViewModel, vm => vm.AddMasqueServerCmd, v => v.menuAddMasqueServer).DisposeWith(disposables);
-            // PattN: "Add Aether config manually" (design 3.5)
+            // v2block: "Add Aether config manually" (design 3.5)
             this.BindCommand(ViewModel, vm => vm.AddAetherServerCmd, v => v.menuAddAetherServer).DisposeWith(disposables);
-            // PattN: the WARP keys window (design 3.4)
+            // v2block: the WARP keys window (design 3.4)
             this.BindCommand(ViewModel, vm => vm.AetherKeysCmd, v => v.menuAetherKeys).DisposeWith(disposables);
             this.BindCommand(ViewModel, vm => vm.AddCustomServerCmd, v => v.menuAddCustomServer).DisposeWith(disposables);
             this.BindCommand(ViewModel, vm => vm.AddCustomOutboundServerCmd, v => v.menuAddCustomOutboundServer).DisposeWith(disposables);
@@ -252,19 +253,19 @@ public partial class MainWindow
 
     private void MenuPromotion_Click(object sender, RoutedEventArgs e)
     {
-        // PattN: the menu opens PattN's Telegram channel; a t.me link takes no cache-busting ?t= query.
+        // v2block: the menu opens v2block's Telegram channel; a t.me link takes no cache-busting ?t= query.
         ProcUtils.ProcessStart(Utils.Base64Decode(Global.PromotionUrl));
     }
 
     private void MenuDonate_Click(object sender, RoutedEventArgs e)
     {
-        // PattN: the window of PattN's donation wallets
+        // v2block: the window of v2block's donation wallets
         new DonateWindow { Owner = this }.ShowDialog();
     }
 
     private void MenuSettingsSetUWP_Click(object sender, RoutedEventArgs e)
     {
-        ProcUtils.ProcessStart(Utils.GetBinPath("EnableLoopback.exe"));
+        ProcUtils.StartUwpLoopbackTool();
     }
 
     public async Task AddServerViaClipboardAsync()
@@ -303,6 +304,22 @@ public partial class MainWindow
         _backupAndRestoreView ??= new BackupAndRestoreView();
         _backupAndRestoreView.ViewModel = ViewModel?.BackupAndRestoreViewModel;
         DialogHost.Show(_backupAndRestoreView, "RootDialog");
+    }
+
+    private void MenuSubscriptionWorkflow_Click(object sender, RoutedEventArgs e)
+    {
+        if (DialogHost.IsDialogOpen("RootDialog"))
+        {
+            return;
+        }
+
+        // Create a fresh view per show so MaterialDesignEmbeddedDialogHost triggers
+        // Loaded/WhenActivated and reloads subscriptions on consecutive opens.
+        var dialog = new SubscriptionWorkflowView
+        {
+            ViewModel = ViewModel?.SubscriptionWorkflowViewModel
+        };
+        DialogHost.Show(dialog, "RootDialog");
     }
 
     #endregion Event
@@ -458,7 +475,7 @@ public partial class MainWindow
             menuHelp.Items.Add(item);
         }
 
-        // PattN: the licenses of the Aether programs a release ships beside the core (critique 28), where it ships them
+        // v2block: the licenses of the Aether programs a release ships beside the core (critique 28), where it ships them
         if (File.Exists(ServiceLib.Aether.AetherBinaries.BundledNoticeFile))
         {
             var notice = new MenuItem() { Header = ResUI.menuAetherLicenses };

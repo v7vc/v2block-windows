@@ -19,7 +19,7 @@
     Style="{StaticResource WindowGlobal}"
     WindowStartupLocation="CenterScreen"
     mc:Ignorable="d">
-    <!--  PattN: fork-only window, the WARP keys window (design 3.4): its own settings, saved as they change, in PattNG's order, then the run, the command and the log  -->
+    <!--  v2block: fork-only window, the WARP keys window (design 3.4): its own settings, saved as they change, in v2block's order, then the run, the command and the log  -->
     <!--  A hint beside a switch keeps 4 px above and below, apart from the hint of the next row  -->
     <Window.Resources>
         <!--  The entries of the API fields go by the name the list shows, which is what a screen reader says: default's value is blank  -->

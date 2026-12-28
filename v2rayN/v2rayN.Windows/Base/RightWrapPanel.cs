@@ -3,7 +3,7 @@ using System.Windows.Controls;
 namespace v2rayN.Base;
 
 /// <summary>
-/// PattN: lays its children out from left to right in their order, starting a new line where the next one does not
+/// v2block: lays its children out from left to right in their order, starting a new line where the next one does not
 /// fit, as a horizontal WrapPanel does, but puts every line at the right edge, <see cref="LineSpacing" /> apart, as the
 /// Avalonia twin's WrapPanel does with ItemsAlignment="End" and LineSpacing; WPF's WrapPanel starts every line at the
 /// left and has no spacing. For the buttons of <see cref="Views.ChoiceDialog" />, which a long translation wraps.

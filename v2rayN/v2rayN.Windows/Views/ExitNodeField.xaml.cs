@@ -4,7 +4,7 @@ using System.Windows.Media;
 namespace v2rayN.Views;
 
 /// <summary>
-/// PattN: the exit-node list of the Aether editor and the WARP keys window, for an <see cref="ExitNodeFieldViewModel" />:
+/// v2block: the exit-node list of the Aether editor and the WARP keys window, for an <see cref="ExitNodeFieldViewModel" />:
 /// freedom first, then the names of the profiles Xray can build as a hop, and under it the hint or why the name chosen
 /// cannot be used, in the error colour.
 /// </summary>

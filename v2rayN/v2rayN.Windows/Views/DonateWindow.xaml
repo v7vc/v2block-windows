@@ -13,7 +13,7 @@
     Style="{StaticResource WindowGlobal}"
     WindowStartupLocation="CenterOwner"
     mc:Ignorable="d">
-    <!--  PattN: PattN's donation wallets, each address selectable and copied whole by its button; OK closes the window  -->
+    <!--  v2block: v2block's donation wallets, each address selectable and copied whole by its button; OK closes the window  -->
     <DockPanel Margin="{StaticResource Margin8}">
         <StackPanel
             Margin="{StaticResource Margin4}"

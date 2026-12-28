@@ -10,7 +10,7 @@
     xmlns:resx="clr-namespace:ServiceLib.Resx;assembly=ServiceLib"
     xmlns:view="clr-namespace:v2rayN.Views"
     xmlns:vms="clr-namespace:ServiceLib.ViewModels;assembly=ServiceLib"
-    Title="PattN"
+    Title="v2block"
     Width="1200"
     Height="800"
     MinWidth="800"
@@ -137,13 +137,13 @@
                                     x:Name="menuAddNaiveServer"
                                     Height="{StaticResource MenuItemHeight}"
                                     Header="{x:Static resx:ResUI.menuAddNaiveServer}" />
-                                <!--  PattN: "Add Aether config manually", last as in PattNG (design 3.5)  -->
+                                <!--  v2block: "Add Aether config manually", last as in v2block (design 3.5)  -->
                                 <Separator Margin="-40,5" />
                                 <MenuItem
                                     x:Name="menuAddAetherServer"
                                     Height="{StaticResource MenuItemHeight}"
                                     Header="{x:Static resx:ResUI.menuAddAetherServer}" />
-                                <!--  PattN: the WARP keys window, beside the Aether profiles that share the keys (design 3.4)  -->
+                                <!--  v2block: the WARP keys window, beside the Aether profiles that share the keys (design 3.4)  -->
                                 <MenuItem
                                     x:Name="menuAetherKeys"
                                     Height="{StaticResource MenuItemHeight}"
@@ -183,6 +183,11 @@
                                     x:Name="menuSubGroupUpdateViaProxy"
                                     Height="{StaticResource MenuItemHeight}"
                                     Header="{x:Static resx:ResUI.menuSubGroupUpdateViaProxy}" />
+                                <Separator Margin="-40,5" />
+                                <MenuItem
+                                    x:Name="menuSubscriptionWorkflow"
+                                    Height="{StaticResource MenuItemHeight}"
+                                    Header="{x:Static resx:ResUI.LvSubscriptionWorkflow}" />
                             </MenuItem>
                         </Menu>
                         <Separator />
@@ -313,7 +318,7 @@
                             </MenuItem>
                         </Menu>
                         <Separator />
-                        <!--  PattN: Donate, after the Telegram channel, opens the window of PattN's donation wallets  -->
+                        <!--  v2block: Donate, after the Telegram channel, opens the window of v2block's donation wallets  -->
                         <Menu Margin="0,1" Style="{StaticResource ToolbarMenu}">
                             <MenuItem
                                 x:Name="menuDonate"

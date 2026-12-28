@@ -11,7 +11,7 @@
     d:DesignWidth="700"
     x:TypeArguments="vms:AetherLogViewModel"
     mc:Ignorable="d">
-    <!--  PattN: the log of an Aether page, newest last, with a button that copies it (design 3.2.2 row 43)  -->
+    <!--  v2block: the log of an Aether page, newest last, with a button that copies it (design 3.2.2 row 43)  -->
     <DockPanel>
         <DockPanel DockPanel.Dock="Top">
             <Button

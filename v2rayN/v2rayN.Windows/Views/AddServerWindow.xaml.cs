@@ -12,7 +12,7 @@ public partial class AddServerWindow
         cmbNetwork.SelectionChanged += CmbNetwork_SelectionChanged;
         cmbHeaderTypeRaw.SelectionChanged += CmbHeaderTypeRaw_SelectionChanged;
         cmbStreamSecurity.SelectionChanged += CmbStreamSecurity_SelectionChanged;
-        // PattN: MASQUE's fingerprint and cipherSuites go by its alpn (SetMasqueTlsFields)
+        // v2block: MASQUE's fingerprint and cipherSuites go by its alpn (SetMasqueTlsFields)
         cmbAlpn.SelectionChanged += CmbAlpn_SelectionChanged;
         btnGUID.Click += btnGUID_Click;
         btnGUID5.Click += btnGUID_Click;
@@ -34,7 +34,11 @@ public partial class AddServerWindow
         cmbAlpn.ItemsSource = Global.Alpns;
         cmbTargetStrategy.ItemsSource = Global.TargetStrategies;
 
+        cmbMuxProtocol4Box.ItemsSource = Global.SingboxMuxs;
+        cmbMuxXudpProxyUDP4434Ray.ItemsSource = Global.XudpProxyUDP443Options;
+
         gridTlsMore.Visibility = Visibility.Collapsed;
+        gridMux.Visibility = Visibility.Collapsed;
 
         this.WhenActivated(disposables =>
         {
@@ -63,14 +67,12 @@ public partial class AddServerWindow
                             this.Bind(ViewModel, vm => vm.SelectedSource.Password, v => v.txtId.Text).DisposeWith(currentTypeDisposables);
                             this.Bind(ViewModel, vm => vm.AlterId, v => v.txtAlterId.Text).DisposeWith(currentTypeDisposables);
                             this.Bind(ViewModel, vm => vm.VmessSecurity, v => v.cmbSecurity.Text).DisposeWith(currentTypeDisposables);
-                            this.Bind(ViewModel, vm => vm.MuxEnabled, v => v.togmuxEnabled.IsChecked).DisposeWith(currentTypeDisposables);
                             break;
 
                         case EConfigType.Shadowsocks:
                             this.Bind(ViewModel, vm => vm.SelectedSource.Password, v => v.txtId3.Text).DisposeWith(currentTypeDisposables);
                             this.Bind(ViewModel, vm => vm.SsMethod, v => v.cmbSecurity3.Text).DisposeWith(currentTypeDisposables);
                             this.Bind(ViewModel, vm => vm.Uot, v => v.togUotEnabled3.IsChecked).DisposeWith(currentTypeDisposables);
-                            this.Bind(ViewModel, vm => vm.MuxEnabled, v => v.togmuxEnabled3.IsChecked).DisposeWith(currentTypeDisposables);
                             break;
 
                         case EConfigType.SOCKS:
@@ -93,12 +95,10 @@ public partial class AddServerWindow
                             this.Bind(ViewModel, vm => vm.SelectedSource.Password, v => v.txtId5.Text).DisposeWith(currentTypeDisposables);
                             this.Bind(ViewModel, vm => vm.Flow, v => v.cmbFlow5.Text).DisposeWith(currentTypeDisposables);
                             this.Bind(ViewModel, vm => vm.VlessEncryption, v => v.txtSecurity5.Text).DisposeWith(currentTypeDisposables);
-                            this.Bind(ViewModel, vm => vm.MuxEnabled, v => v.togmuxEnabled5.IsChecked).DisposeWith(currentTypeDisposables);
                             break;
 
                         case EConfigType.Trojan:
                             this.Bind(ViewModel, vm => vm.SelectedSource.Password, v => v.txtId6.Text).DisposeWith(currentTypeDisposables);
-                            this.Bind(ViewModel, vm => vm.MuxEnabled, v => v.togmuxEnabled6.IsChecked).DisposeWith(currentTypeDisposables);
                             break;
 
                         case EConfigType.Hysteria2:
@@ -155,6 +155,31 @@ public partial class AddServerWindow
                 })
                 .DisposeWith(disposables);
 
+            //mux
+            this.Bind(ViewModel, vm => vm.MuxEnabled4Ray, v => v.togMux4Ray.IsChecked).DisposeWith(disposables);
+            this.Bind(ViewModel, vm => vm.MuxMaxInnerConns4Ray, v => v.txtMuxMaxInnerConns4Ray.Text).DisposeWith(disposables);
+            this.Bind(ViewModel, vm => vm.MuxXudpMaxInnerConns4Ray, v => v.txtMuxXudpMaxInnerConns4Ray.Text).DisposeWith(disposables);
+            this.Bind(ViewModel, vm => vm.MuxXudpProxyUDP4434Ray, v => v.cmbMuxXudpProxyUDP4434Ray.Text).DisposeWith(disposables);
+            this.Bind(ViewModel, vm => vm.MuxMaxReuseTimes4Ray, v => v.txtMuxMaxReuseTimes4Ray.Text).DisposeWith(disposables);
+            this.Bind(ViewModel, vm => vm.MuxXudpMaxReuseTimes4Ray, v => v.txtMuxXudpMaxReuseTimes4Ray.Text).DisposeWith(disposables);
+            this.Bind(ViewModel, vm => vm.MuxEnabled4Ray, v => v.txtMuxMaxInnerConns4Ray.IsEnabled).DisposeWith(disposables);
+            this.Bind(ViewModel, vm => vm.MuxEnabled4Ray, v => v.txtMuxXudpMaxInnerConns4Ray.IsEnabled).DisposeWith(disposables);
+            this.Bind(ViewModel, vm => vm.MuxEnabled4Ray, v => v.cmbMuxXudpProxyUDP4434Ray.IsEnabled).DisposeWith(disposables);
+            this.Bind(ViewModel, vm => vm.MuxEnabled4Ray, v => v.txtMuxMaxReuseTimes4Ray.IsEnabled).DisposeWith(disposables);
+            this.Bind(ViewModel, vm => vm.MuxEnabled4Ray, v => v.txtMuxXudpMaxReuseTimes4Ray.IsEnabled).DisposeWith(disposables);
+
+            this.Bind(ViewModel, vm => vm.MuxEnabled4Box, v => v.togMux4Box.IsChecked).DisposeWith(disposables);
+            this.Bind(ViewModel, vm => vm.MuxProtocol4Box, v => v.cmbMuxProtocol4Box.Text).DisposeWith(disposables);
+            this.Bind(ViewModel, vm => vm.MuxMaxConnections4Box, v => v.txtMuxMaxConnections4Box.Text).DisposeWith(disposables);
+            this.Bind(ViewModel, vm => vm.MuxMinStreams4Box, v => v.txtMuxMinStreams4Box.Text).DisposeWith(disposables);
+            this.Bind(ViewModel, vm => vm.MuxMaxStreams4Box, v => v.txtMuxMaxStreams4Box.Text).DisposeWith(disposables);
+            this.Bind(ViewModel, vm => vm.MuxPadding4Box, v => v.togMuxPadding4Box.IsChecked).DisposeWith(disposables);
+            this.Bind(ViewModel, vm => vm.MuxEnabled4Box, v => v.cmbMuxProtocol4Box.IsEnabled).DisposeWith(disposables);
+            this.Bind(ViewModel, vm => vm.MuxEnabled4Box, v => v.txtMuxMaxConnections4Box.IsEnabled).DisposeWith(disposables);
+            this.Bind(ViewModel, vm => vm.MuxEnabled4Box, v => v.txtMuxMinStreams4Box.IsEnabled).DisposeWith(disposables);
+            this.Bind(ViewModel, vm => vm.MuxEnabled4Box, v => v.txtMuxMaxStreams4Box.IsEnabled).DisposeWith(disposables);
+            this.Bind(ViewModel, vm => vm.MuxEnabled4Box, v => v.togMuxPadding4Box.IsEnabled).DisposeWith(disposables);
+
             this.Bind(ViewModel, vm => vm.Network, v => v.cmbNetwork.Text).DisposeWith(disposables);
             this.Bind(ViewModel, vm => vm.RawHeaderType, v => v.cmbHeaderTypeRaw.Text).DisposeWith(disposables);
             this.Bind(ViewModel, vm => vm.Host, v => v.txtRequestHostRaw.Text).DisposeWith(disposables);
@@ -179,16 +204,28 @@ public partial class AddServerWindow
             this.Bind(ViewModel, vm => vm.GrpcAuthority, v => v.txtRequestHostGrpc.Text).DisposeWith(disposables);
             this.Bind(ViewModel, vm => vm.GrpcServiceName, v => v.txtPathGrpc.Text).DisposeWith(disposables);
 
+            cmbProviderXdrive.ItemsSource = Global.XdriveProviders;
+            this.Bind(ViewModel, vm => vm.XdriveProvider, v => v.cmbProviderXdrive.Text).DisposeWith(disposables);
+            cmbServiceXdrive.ItemsSource = Global.XdriveServices;
+            this.Bind(ViewModel, vm => vm.XdriveService, v => v.cmbServiceXdrive.Text).DisposeWith(disposables);
+            this.Bind(ViewModel, vm => vm.XdriveRemoteFolder, v => v.txtRemoteFolderXdrive.Text).DisposeWith(disposables);
+            this.Bind(ViewModel, vm => vm.XdriveSecrets, v => v.txtSecretsXdrive.Text).DisposeWith(disposables);
+            this.Bind(ViewModel, vm => vm.XdriveS3Endpoint, v => v.txtEndpointXdrive.Text).DisposeWith(disposables);
+            this.Bind(ViewModel, vm => vm.XdriveS3Bucket, v => v.txtBucketXdrive.Text).DisposeWith(disposables);
+            this.Bind(ViewModel, vm => vm.XdriveS3Region, v => v.txtRegionXdrive.Text).DisposeWith(disposables);
+            this.Bind(ViewModel, vm => vm.XdriveS3PathStyle, v => v.togPathStyleXdrive.IsChecked).DisposeWith(disposables);
+            this.Bind(ViewModel, vm => vm.XdriveExtra, v => v.txtExtraXdrive.Text).DisposeWith(disposables);
+
             this.Bind(ViewModel, vm => vm.SelectedSource.StreamSecurity, v => v.cmbStreamSecurity.Text).DisposeWith(disposables);
             this.Bind(ViewModel, vm => vm.SelectedSource.Sni, v => v.txtSNI.Text).DisposeWith(disposables);
             this.Bind(ViewModel, vm => vm.AllowInsecure, v => v.togAllowInsecure.IsChecked).DisposeWith(disposables);
             this.Bind(ViewModel, vm => vm.SelectedSource.Fingerprint, v => v.cmbFingerprint.Text).DisposeWith(disposables);
-            // PattN: alpn and curvePreferences go by the item, as written, as in the Avalonia editor: matched by the box's
+            // v2block: alpn and curvePreferences go by the item, as written, as in the Avalonia editor: matched by the box's
             // text, a value another entry starts with (X25519 after X25519MLKEM768), or one differing only in case, showed nothing
             this.Bind(ViewModel, vm => vm.SelectedSource.Alpn, v => v.cmbAlpn.SelectedItem).DisposeWith(disposables);
-            // PattN: cipherSuites as a preset field (design 3.3)
+            // v2block: cipherSuites as a preset field (design 3.3)
             this.OneWayBind(ViewModel, vm => vm.CipherSuitesPreset, v => v.presetCipherSuites.ViewModel).DisposeWith(disposables);
-            // PattN: curvePreferences and enableSessionResumption, after cipherSuites
+            // v2block: curvePreferences and enableSessionResumption, after cipherSuites
             this.Bind(ViewModel, vm => vm.SelectedSource.CurvePreferences, v => v.cmbCurvePreferences.SelectedItem).DisposeWith(disposables);
             this.Bind(ViewModel, vm => vm.SelectedSource.EnableSessionResumption, v => v.togEnableSessionResumption.IsChecked).DisposeWith(disposables);
             this.Bind(ViewModel, vm => vm.CertSha, v => v.txtCertSha256Pinning.Text).DisposeWith(disposables);
@@ -207,12 +244,12 @@ public partial class AddServerWindow
             this.Bind(ViewModel, vm => vm.SelectedSource.SpiderX, v => v.txtSpiderX.Text).DisposeWith(disposables);
             this.Bind(ViewModel, vm => vm.SelectedSource.Mldsa65Verify, v => v.txtMldsa65Verify.Text).DisposeWith(disposables);
 
-            // PattN: the popup's finalMask text is the preset field's, whose arrow and name sit beside the popup (design 3.3)
+            // v2block: the expander's finalMask text is the preset field's, whose arrow and name sit under the expander (design 3.3)
             this.Bind(ViewModel, vm => vm.FinalmaskPreset.Text, v => v.txtFinalmask.Text).DisposeWith(disposables);
             this.OneWayBind(ViewModel, vm => vm.FinalmaskPreset, v => v.presetFinalmask.ViewModel).DisposeWith(disposables);
-            // PattN: dialMode as a preset field (design 3.3)
+            // v2block: dialMode as a preset field (design 3.3)
             this.OneWayBind(ViewModel, vm => vm.DialModePreset, v => v.presetDialMode.ViewModel).DisposeWith(disposables);
-            // PattN: tcpUserTimeout after dialMode
+            // v2block: tcpUserTimeout after dialMode
             this.Bind(ViewModel, vm => vm.TcpUserTimeout, v => v.txtTcpUserTimeout.Text).DisposeWith(disposables);
             this.Bind(ViewModel, vm => vm.TargetStrategy, v => v.cmbTargetStrategy.Text).DisposeWith(disposables);
 
@@ -227,7 +264,7 @@ public partial class AddServerWindow
     private void InitializeData(ProfileItem profileItem)
     {
         Title = $"{profileItem.ConfigType}";
-        // PattN: an alpn or curvePreferences no choice holds, as a share link can carry, is offered after the choices,
+        // v2block: an alpn or curvePreferences no choice holds, as a share link can carry, is offered after the choices,
         // so that the box shows what the profile holds rather than nothing
         cmbAlpn.ItemsSource = DropdownChoices.With(Global.Alpns, profileItem.Alpn);
         cmbCurvePreferences.ItemsSource = DropdownChoices.With(Global.CurvePreferences, profileItem.CurvePreferences);
@@ -271,9 +308,9 @@ public partial class AddServerWindow
                 gridTransport.Visibility = Visibility.Collapsed;
                 cmbFingerprint.IsEnabled = false;
                 cmbAlpn.IsEnabled = false;
-                // PattN: cipherSuites is a preset field (design 3.3)
+                // v2block: cipherSuites is a preset field (design 3.3)
                 presetCipherSuites.IsEnabled = false;
-                // PattN: curvePreferences and enableSessionResumption, as cipherSuites
+                // v2block: curvePreferences and enableSessionResumption, as cipherSuites
                 cmbCurvePreferences.IsEnabled = false;
                 togEnableSessionResumption.IsEnabled = false;
                 break;
@@ -286,7 +323,7 @@ public partial class AddServerWindow
                 cmbFingerprint.IsEnabled = false;
                 gridFinalmask.Visibility = Visibility.Collapsed;
                 tbEchOutbound.Visibility = Visibility.Collapsed;
-                btnEchOutbound.Visibility = Visibility.Collapsed;
+                expEchOutbound.Visibility = Visibility.Collapsed;
 
                 cmbCongestionControl8.ItemsSource = Global.TuicCongestionControls;
                 break;
@@ -308,7 +345,7 @@ public partial class AddServerWindow
                 lstStreamSecurity.Add(Global.StreamSecurityReality);
                 gridFinalmask.Visibility = Visibility.Collapsed;
                 tbEchOutbound.Visibility = Visibility.Collapsed;
-                btnEchOutbound.Visibility = Visibility.Collapsed;
+                expEchOutbound.Visibility = Visibility.Collapsed;
                 break;
 
             case EConfigType.Naive:
@@ -318,12 +355,12 @@ public partial class AddServerWindow
                 cmbCoreType.IsEnabled = false;
                 gridFinalmask.Visibility = Visibility.Collapsed;
                 tbEchOutbound.Visibility = Visibility.Collapsed;
-                btnEchOutbound.Visibility = Visibility.Collapsed;
+                expEchOutbound.Visibility = Visibility.Collapsed;
                 cmbFingerprint.IsEnabled = false;
                 cmbAlpn.IsEnabled = false;
-                // PattN: cipherSuites is a preset field (design 3.3)
+                // v2block: cipherSuites is a preset field (design 3.3)
                 presetCipherSuites.IsEnabled = false;
-                // PattN: curvePreferences and enableSessionResumption, as cipherSuites
+                // v2block: curvePreferences and enableSessionResumption, as cipherSuites
                 cmbCurvePreferences.IsEnabled = false;
                 togEnableSessionResumption.IsEnabled = false;
                 togAllowInsecure.IsEnabled = false;
@@ -343,6 +380,16 @@ public partial class AddServerWindow
                 SetMasqueTlsFields(profileItem.Alpn);
                 break;
         }
+
+        // Keep the mux editor reachable when the stored profile has mux enabled on a type that does not support it,
+        // otherwise the user has no way to turn it off.
+        var muxExtra = profileItem.GetMuxExtra();
+        var mux4Ray = Global.XrayMuxSupportConfigType.Contains(profileItem.ConfigType) || muxExtra.Xray?.Enabled == true;
+        var mux4Sbox = Global.SingboxMuxSupportConfigType.Contains(profileItem.ConfigType) || muxExtra.SingBox?.Enabled == true;
+        gridMux.Visibility = mux4Ray || mux4Sbox ? Visibility.Visible : Visibility.Collapsed;
+        stkMux4Ray.Visibility = stkMuxSetting4Ray.Visibility = mux4Ray ? Visibility.Visible : Visibility.Collapsed;
+        stkMux4Box.Visibility = stkMuxSetting4Box.Visibility = mux4Sbox ? Visibility.Visible : Visibility.Collapsed;
+
         cmbStreamSecurity.ItemsSource = lstStreamSecurity;
         cmbStreamSecurity.SelectedItem = profileItem.StreamSecurity;
         SetTcpUserTimeoutVisibility();
@@ -374,7 +421,7 @@ public partial class AddServerWindow
     }
 
     /// <summary>
-    /// PattN: MASQUE over HTTP/3 takes no fingerprint and no cipherSuites, so they are disabled while its alpn
+    /// v2block: MASQUE over HTTP/3 takes no fingerprint and no cipherSuites, so they are disabled while its alpn
     /// <paramref name="alpn" /> has it run there; over HTTP/2 both apply (TlsSettingsCheck.IsMasqueOverHttp3).
     /// </summary>
     private void SetMasqueTlsFields(string? alpn)
@@ -385,7 +432,7 @@ public partial class AddServerWindow
     }
 
     /// <summary>
-    /// PattN: tcpUserTimeout counts only where the outbound connects over TCP, so it shows only there, as the type, the
+    /// v2block: tcpUserTimeout counts only where the outbound connects over TCP, so it shows only there, as the type, the
     /// network, the security and the alpn chosen have it (TcpUserTimeoutRule.Applies); a hidden value is kept, unused.
     /// </summary>
     private void SetTcpUserTimeoutVisibility()
@@ -438,6 +485,7 @@ public partial class AddServerWindow
         gridTransportHttpupgrade.Visibility = Visibility.Collapsed;
         gridTransportXhttp.Visibility = Visibility.Collapsed;
         gridTransportGrpc.Visibility = Visibility.Collapsed;
+        gridTransportXdrive.Visibility = Visibility.Collapsed;
 
         switch (network)
         {
@@ -463,6 +511,10 @@ public partial class AddServerWindow
 
             case nameof(ETransport.grpc):
                 gridTransportGrpc.Visibility = Visibility.Visible;
+                break;
+
+            case nameof(ETransport.xdrive):
+                gridTransportXdrive.Visibility = Visibility.Visible;
                 break;
 
             default:

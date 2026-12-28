@@ -1,7 +1,7 @@
 namespace v2rayN.Views;
 
 /// <summary>
-/// PattN: the WARP keys window (design 3.4), for an <see cref="AetherKeysViewModel" />: its settings save as they change,
+/// v2block: the WARP keys window (design 3.4), for an <see cref="AetherKeysViewModel" />: its settings save as they change,
 /// so it has a Close button only, and closing it while a run goes on cancels the run.
 /// </summary>
 public partial class AetherKeysWindow
@@ -36,7 +36,7 @@ public partial class AetherKeysWindow
                 })
                 .DisposeWith(disposables);
 
-            // The fields, in PattNG's order.
+            // The fields, in v2block's order.
             this.Bind(ViewModel, vm => vm.ApiAddress, v => v.cmbApiAddress.Text).DisposeWith(disposables);
             this.Bind(ViewModel, vm => vm.ApiSni, v => v.cmbApiSni.Text).DisposeWith(disposables);
             this.Bind(ViewModel, vm => vm.ApiHost, v => v.cmbApiHost.Text).DisposeWith(disposables);

@@ -13,7 +13,7 @@
     Style="{StaticResource WindowGlobal}"
     WindowStartupLocation="CenterOwner"
     mc:Ignorable="d">
-    <!--  PattN: a question with buttons of its own, such as the missing-keys question of the Aether editor (design 3.2.4)  -->
+    <!--  v2block: a question with buttons of its own, such as the missing-keys question of the Aether editor (design 3.2.4)  -->
     <DockPanel Margin="{StaticResource Margin8}">
         <!--  The buttons wrap onto another line where they are wider than the window, as in a long translation; every line keeps to the right, as in the Avalonia twin  -->
         <base:RightWrapPanel

@@ -6,7 +6,7 @@ using System.Windows.Media;
 namespace v2rayN.Views;
 
 /// <summary>
-/// PattN: PattN's donation wallets, <see cref="Global.DonationWallets" />: each network beside its address, which can be
+/// v2block: v2block's donation wallets, <see cref="Global.DonationWallets" />: each network beside its address, which can be
 /// selected, and a button that copies the address whole, showing a check mark for a moment; below them the author's ID,
 /// <see cref="Global.AuthorId" />, a link to the author's Telegram; OK closes the window.
 /// </summary>

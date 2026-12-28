@@ -16,7 +16,7 @@ internal class UI
         return MessageBox.Show(msg, caption, MessageBoxButton.YesNo, MessageBoxImage.Question);
     }
 
-    // PattN: a question with buttons of its own, over the window in front (the Aether editor's missing-keys question, the
+    // v2block: a question with buttons of its own, over the window in front (the Aether editor's missing-keys question, the
     // preset fields' replace question): the index of the button clicked, -1 when it was closed otherwise.
     public static int ShowChoice(string? title, string msg, IReadOnlyList<string> buttons, int cancelIndex)
     {

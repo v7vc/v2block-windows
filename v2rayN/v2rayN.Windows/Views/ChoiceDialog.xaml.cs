@@ -3,7 +3,7 @@ using System.Windows.Controls;
 namespace v2rayN.Views;
 
 /// <summary>
-/// PattN: a question that offers buttons of its own (design 3.2.4: "Save anyway", "Get new WARP keys…", Cancel), which a
+/// v2block: a question that offers buttons of its own (design 3.2.4: "Save anyway", "Get new WARP keys…", Cancel), which a
 /// MessageBox cannot. <see cref="Choice" /> is the index of the button clicked; -1 when the window was closed otherwise.
 /// </summary>
 public partial class ChoiceDialog
